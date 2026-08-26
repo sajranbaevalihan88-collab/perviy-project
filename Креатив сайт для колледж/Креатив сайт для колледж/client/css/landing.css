@@ -1,0 +1,90 @@
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CreativeEdu — стили главной страницы
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* ── Главный экран ── */
+.hero {
+  min-height: 100vh; display: flex; align-items: center;
+  position: relative; overflow: hidden; padding: var(--space-24) 0 var(--space-16);
+}
+.hero-container { position: relative; z-index: 1; }
+.hero-content { max-width: 800px; }
+.hero-badge { margin-bottom: var(--space-6); font-size: var(--fs-sm); }
+.hero-title {
+  font-size: var(--fs-hero); font-weight: var(--fw-extrabold);
+  line-height: 1.1; margin-bottom: var(--space-6);
+  font-family: 'Outfit', sans-serif;
+}
+.hero-description {
+  font-size: var(--fs-lg); color: var(--text-secondary);
+  max-width: 560px; margin-bottom: var(--space-8); line-height: var(--lh-relaxed);
+}
+.hero-actions { display: flex; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-12); }
+.hero-stats {
+  display: flex; gap: var(--space-10); padding-top: var(--space-8);
+  border-top: 1px solid var(--border-primary);
+}
+.hero-stat { display: flex; flex-direction: column; }
+.hero-stat-value {
+  font-size: var(--fs-3xl); font-weight: var(--fw-extrabold);
+  font-family: 'Outfit', sans-serif; background: var(--gradient-hero);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-stat-label { font-size: var(--fs-sm); color: var(--text-tertiary); margin-top: var(--space-1); }
+
+/* ── Возможности ── */
+.feature-card { text-align: center; padding: var(--space-8); }
+.feature-icon {
+  font-size: 2.5rem; margin-bottom: var(--space-4);
+  width: 72px; height: 72px; display: flex; align-items: center; justify-content: center;
+  margin: 0 auto var(--space-4); border-radius: var(--radius-xl);
+  background: var(--gradient-card); border: 1px solid var(--border-light);
+}
+.feature-card h3 { font-size: var(--fs-lg); margin-bottom: var(--space-3); }
+.feature-card p { font-size: var(--fs-sm); color: var(--text-tertiary); }
+
+/* ── Сетка предметов ── */
+.subjects-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-4);
+}
+.subject-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: var(--space-6) var(--space-4); border-radius: var(--radius-xl);
+  background: var(--bg-card); border: 1px solid var(--border-primary);
+  transition: all var(--duration-normal) var(--ease-out); text-decoration: none;
+  position: relative; overflow: hidden;
+}
+.subject-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 0%, var(--subject-color), transparent 70%);
+  opacity: 0; transition: opacity var(--duration-normal);
+}
+.subject-card:hover { transform: translateY(-6px); border-color: var(--subject-color); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+.subject-card:hover::before { opacity: 0.1; }
+.subject-icon { font-size: 2rem; margin-bottom: var(--space-3); position: relative; z-index: 1; }
+.subject-name { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-primary); text-align: center; position: relative; z-index: 1; }
+
+/* ── Призыв к действию ── */
+.cta-section { padding: var(--space-16) 0 var(--space-24); }
+.cta-card {
+  text-align: center; padding: var(--space-16) var(--space-8);
+  position: relative; overflow: hidden; border-radius: var(--radius-2xl);
+  background: var(--gradient-card); border: 1px solid var(--border-primary);
+}
+.cta-card h2 { font-size: var(--fs-4xl); margin-bottom: var(--space-4); }
+.cta-card p { color: var(--text-secondary); margin-bottom: var(--space-8); font-size: var(--fs-lg); }
+
+.text-center { text-align: center; }
+
+@media (max-width: 768px) {
+  .hero-title { font-size: var(--fs-4xl); }
+  .hero-stats { flex-wrap: wrap; gap: var(--space-6); }
+  .subjects-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .subjects-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-stats { gap: var(--space-4); }
+  .hero-stat-value { font-size: var(--fs-2xl); }
+}

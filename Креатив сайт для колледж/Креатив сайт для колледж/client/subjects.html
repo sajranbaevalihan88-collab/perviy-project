@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Предметы — CreativeEdu</title>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <style>
+        .subjects-hero{padding:var(--space-16) 0 var(--space-8);text-align:center;}
+        .subjects-hero h1{font-size:var(--fs-4xl);margin-bottom:var(--space-3);}
+        .subjects-hero p{color:var(--text-tertiary);font-size:var(--fs-lg);}
+        .subjects-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--space-6);padding-bottom:var(--space-16);}
+        .subj-card{border-radius:var(--radius-2xl);background:var(--bg-card);border:1px solid var(--border-primary);overflow:hidden;transition:all .4s var(--ease-out);text-decoration:none;display:block;position:relative;}
+        .subj-card:hover{transform:translateY(-8px);box-shadow:0 12px 40px rgba(0,0,0,.3);border-color:var(--c);}
+        .subj-card-top{height:140px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+        .subj-card-top::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,var(--c),transparent 70%);opacity:.15;}
+        .subj-card-top::after{content:'';position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(to top,var(--bg-card),transparent);}
+        .subj-card-icon{font-size:3.5rem;position:relative;z-index:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,.3));}
+        .subj-card-body{padding:var(--space-5) var(--space-6) var(--space-6);}
+        .subj-card-name{font-size:var(--fs-xl);font-weight:var(--fw-bold);margin-bottom:var(--space-2);color:var(--text-primary);}
+        .subj-card-desc{font-size:var(--fs-sm);color:var(--text-tertiary);margin-bottom:var(--space-4);line-height:var(--lh-relaxed);}
+        .subj-card-meta{display:flex;gap:var(--space-4);font-size:var(--fs-xs);color:var(--text-tertiary);}
+        .subj-card-meta span{display:flex;align-items:center;gap:4px;}
+        .subj-detail{display:none;padding:var(--space-8) 0 var(--space-16);}
+        .subj-detail.active{display:block;}
+        .subj-detail-header{display:flex;align-items:center;gap:var(--space-6);margin-bottom:var(--space-8);flex-wrap:wrap;}
+        .subj-detail-icon{font-size:4rem;width:100px;height:100px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-2xl);background:var(--gradient-card);border:1px solid var(--border-primary);}
+        .subj-detail-info h1{font-size:var(--fs-3xl);}
+        .subj-detail-tabs{margin-bottom:var(--space-6);}
+        .subj-lessons-list{display:flex;flex-direction:column;gap:var(--space-3);}
+        .subj-lesson-item{display:flex;justify-content:space-between;align-items:center;padding:var(--space-4) var(--space-5);background:var(--bg-card);border:1px solid var(--border-primary);border-radius:var(--radius-lg);transition:all .2s;text-decoration:none;}
+        .subj-lesson-item:hover{background:var(--bg-card-hover);transform:translateX(4px);}
+        .subj-lesson-item-title{font-weight:var(--fw-medium);color:var(--text-primary);}
+        .subj-lesson-item-meta{font-size:var(--fs-xs);color:var(--text-tertiary);}
+    </style>
+</head>
+<body>
+    <nav class="navbar"><div class="navbar-inner">
+        <a href="index.html" class="navbar-brand"><div class="logo">🎓</div><span>Creative<span class="text-gradient">Edu</span></span></a>
+        <div class="navbar-links" id="nav-links">
+            <a href="dashboard.html" class="navbar-link">Кабинет</a>
+            <a href="subjects.html" class="navbar-link active">Предметы</a>
+            <a href="lessons.html" class="navbar-link">Уроки</a>
+            <a href="whiteboard.html" class="navbar-link">Доска</a>
+        </div>
+        <div class="navbar-actions">
+            <button class="btn-icon btn-ghost" id="theme-toggle">☀️</button>
+            <a href="login.html" class="btn btn-primary btn-sm" id="nav-auth">Войти</a>
+        </div>
+        <button class="navbar-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+    </div></nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Сетка предметов -->
+            <div id="grid-view">
+                <div class="subjects-hero reveal">
+                    <h1>Наши <span class="text-gradient">предметы</span></h1>
+                    <p>15 академических дисциплин с интерактивными материалами</p>
+                </div>
+                <div class="subjects-main stagger" id="subjects-grid"></div>
+            </div>
+
+            <!-- Просмотр предмета -->
+            <div class="subj-detail" id="detail-view">
+                <button class="btn btn-ghost" id="back-btn" style="margin-bottom:var(--space-4);">← Назад к предметам</button>
+                <div class="subj-detail-header reveal" id="detail-header"></div>
+                <div class="tabs subj-detail-tabs" id="detail-tabs">
+                    <div class="tab active" data-tab="lessons">Уроки</div>
+                    <div class="tab" data-tab="tests">Тесты</div>
+                    <div class="tab" data-tab="materials">Материалы</div>
+                </div>
+                <div id="detail-content"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
+    <script>
+    const SUBJECTS = [
+        {name:'ВВС',slug:'vvs',desc:'Введение в специальность',icon:'🎯',color:'#6366f1'},
+        {name:'Алгебра',slug:'algebra',desc:'Математический анализ и алгебра',icon:'📐',color:'#8b5cf6'},
+        {name:'Геометрия',slug:'geometry',desc:'Планиметрия и стереометрия',icon:'📏',color:'#a855f7'},
+        {name:'Физика',slug:'physics',desc:'Механика, оптика, электричество',icon:'⚡',color:'#ec4899'},
+        {name:'Русский язык',slug:'russian-lang',desc:'Грамматика и стилистика',icon:'📝',color:'#f43f5e'},
+        {name:'Русская литература',slug:'russian-lit',desc:'Классическая и современная литература',icon:'📚',color:'#ef4444'},
+        {name:'Мировая литература',slug:'world-lit',desc:'Зарубежная литература',icon:'🌍',color:'#f97316'},
+        {name:'НВП',slug:'nvp',desc:'Начальная военная подготовка',icon:'🎖️',color:'#f59e0b'},
+        {name:'Химия',slug:'chemistry',desc:'Органическая и неорганическая химия',icon:'🧪',color:'#eab308'},
+        {name:'ЧИО',slug:'chio',desc:'Человек и общество',icon:'👥',color:'#84cc16'},
+        {name:'География',slug:'geography',desc:'Физическая и экономическая география',icon:'🗺️',color:'#22c55e'},
+        {name:'Биология',slug:'biology',desc:'Ботаника, зоология, анатомия',icon:'🧬',color:'#10b981'},
+        {name:'Кыргызский язык',slug:'kyrgyz-lang',desc:'Кыргыз тили',icon:'🏔️',color:'#14b8a6'},
+        {name:'Кыргыз адабият',slug:'kyrgyz-lit',desc:'Кыргызская литература',icon:'📖',color:'#06b6d4'},
+        {name:'Английский язык',slug:'english',desc:'English Language',icon:'🌐',color:'#3b82f6'},
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if(App.isLoggedIn()){document.getElementById('nav-auth').textContent='Кабинет';document.getElementById('nav-auth').href='/dashboard';}
+        const grid = document.getElementById('subjects-grid');
+        grid.innerHTML = SUBJECTS.map(s => `
+            <a href="javascript:void(0)" class="subj-card" style="--c:${s.color}" data-slug="${s.slug}">
+                <div class="subj-card-top"><div class="subj-card-icon">${s.icon}</div></div>
+                <div class="subj-card-body">
+                    <div class="subj-card-name">${s.name}</div>
+                    <div class="subj-card-desc">${s.desc}</div>
+                    <div class="subj-card-meta"><span>📚 Уроки</span><span>📝 Тесты</span><span>🎨 Доска</span></div>
+                </div>
+            </a>
+        `).join('');
+
+        // Проверяем параметры URL
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('id')) openSubject(params.get('id'));
+
+        grid.addEventListener('click', (e) => {
+            const card = e.target.closest('.subj-card');
+            if (card) openSubject(card.dataset.slug);
+        });
+
+        document.getElementById('back-btn').addEventListener('click', () => {
+            document.getElementById('grid-view').style.display = '';
+            document.getElementById('detail-view').classList.remove('active');
+            history.pushState(null, '', '/subjects');
+        });
+
+        document.querySelectorAll('#detail-tabs .tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelector('#detail-tabs .tab.active')?.classList.remove('active');
+                tab.classList.add('active');
+            });
+        });
+    });
+
+    async function openSubject(slug) {
+        const s = SUBJECTS.find(x => x.slug === slug);
+        if (!s) return;
+        document.getElementById('grid-view').style.display = 'none';
+        const detail = document.getElementById('detail-view');
+        detail.classList.add('active');
+        history.pushState(null, '', `/subjects?id=${slug}`);
+
+        document.getElementById('detail-header').innerHTML = `
+            <div class="subj-detail-icon" style="border-color:${s.color}30;">${s.icon}</div>
+            <div class="subj-detail-info">
+                <h1>${s.name}</h1>
+                <p style="color:var(--text-tertiary);margin-top:var(--space-2);">${s.desc}</p>
+            </div>
+        `;
+
+        const content = document.getElementById('detail-content');
+        content.innerHTML = '<div class="skeleton" style="height:60px;margin-bottom:12px;"></div>'.repeat(3);
+
+        try {
+            const data = await API.get(`/subjects/${slug}`);
+            if (data.lessons && data.lessons.length > 0) {
+                content.innerHTML = '<div class="subj-lessons-list">' + data.lessons.map(l => `
+                    <a href="/lesson-view?id=${l.id}" class="subj-lesson-item">
+                        <div><div class="subj-lesson-item-title">${l.title}</div><div class="subj-lesson-item-meta">${l.author_name || 'Автор'} · ${new Date(l.published_at).toLocaleDateString('ru')}</div></div>
+                        <span class="badge badge-primary">${l.difficulty || 'beginner'}</span>
+                    </a>
+                `).join('') + '</div>';
+            } else {
+                content.innerHTML = '<div style="text-align:center;padding:var(--space-12);color:var(--text-tertiary)"><p>Уроков по этому предмету пока нет</p></div>';
+            }
+        } catch {
+            content.innerHTML = '<div style="text-align:center;padding:var(--space-12);color:var(--text-tertiary)"><p>Добавьте первый урок по этому предмету</p><a href="/lesson-builder" class="btn btn-primary" style="margin-top:var(--space-4)">Создать урок</a></div>';
+        }
+    }
+    </script>
+</body>
+</html>
+
+

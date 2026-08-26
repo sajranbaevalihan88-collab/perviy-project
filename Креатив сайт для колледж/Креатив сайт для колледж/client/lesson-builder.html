@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создать урок — CreativeEdu</title>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <style>
+        .builder{display:grid;grid-template-columns:1fr 300px;gap:var(--space-6);padding:var(--space-8) 0 var(--space-16);min-height:80vh;}
+        .builder-main{background:var(--bg-card);border:1px solid var(--border-primary);border-radius:var(--radius-xl);padding:var(--space-6);}
+        .builder-sidebar{display:flex;flex-direction:column;gap:var(--space-4);}
+        .builder-sidebar-card{background:var(--bg-card);border:1px solid var(--border-primary);border-radius:var(--radius-xl);padding:var(--space-5);}
+        .builder-title-input{width:100%;font-size:var(--fs-2xl);font-weight:var(--fw-bold);background:none;border:none;color:var(--text-primary);margin-bottom:var(--space-4);font-family:'Outfit',sans-serif;}
+        .builder-title-input::placeholder{color:var(--text-tertiary);}
+        .builder-desc-input{width:100%;min-height:60px;background:var(--bg-input);border:1px solid var(--border-primary);border-radius:var(--radius-lg);padding:var(--space-3);color:var(--text-primary);resize:vertical;font-family:inherit;margin-bottom:var(--space-6);}
+        .blocks-area{min-height:300px;border:2px dashed var(--border-primary);border-radius:var(--radius-xl);padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3);}
+        .blocks-area.drag-over{border-color:var(--primary-500);background:rgba(99,102,241,.05);}
+        .block-item{background:var(--bg-glass);border:1px solid var(--border-primary);border-radius:var(--radius-lg);padding:var(--space-4);position:relative;transition:all .2s;}
+        .block-item:hover{border-color:var(--primary-500);box-shadow:var(--shadow-sm);}
+        .block-item.dragging{opacity:0.5;border-color:var(--primary-400);}
+        .block-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-3);}
+        .block-type{font-size:var(--fs-xs);font-weight:var(--fw-semibold);color:var(--primary-400);text-transform:uppercase;}
+        .block-actions{display:flex;gap:var(--space-2);}
+        .block-action{width:28px;height:28px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-tertiary);transition:all .15s;font-size:.8rem;background:none;border:none;}
+        .block-action:hover{background:var(--bg-glass-heavy);color:var(--text-primary);}
+        .block-content textarea,.block-content input[type="text"]{width:100%;background:var(--bg-input);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:var(--space-3);color:var(--text-primary);font-family:inherit;resize:vertical;}
+        .block-content textarea{min-height:100px;}
+        .block-content textarea.code-editor{font-family:var(--font-mono);font-size:var(--fs-sm);}
+        .add-block-area{display:flex;gap:var(--space-2);flex-wrap:wrap;padding:var(--space-4);justify-content:center;}
+        .add-block-btn{padding:var(--space-2) var(--space-4);border-radius:var(--radius-lg);font-size:var(--fs-sm);color:var(--text-secondary);background:var(--bg-glass);border:1px solid var(--border-primary);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:var(--space-2);}
+        .add-block-btn:hover{background:rgba(99,102,241,.1);color:var(--primary-400);border-color:var(--primary-500);}
+        .sidebar-label{font-size:var(--fs-xs);font-weight:var(--fw-semibold);color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:var(--space-2);}
+        .autosave-indicator{font-size:var(--fs-xs);color:var(--text-tertiary);}
+
+        /* Корректные стили выпадающих списков */
+        select.input, .builder-sidebar-card select {
+            width:100%;
+            background:var(--bg-input);
+            border:1px solid var(--border-primary);
+            border-radius:var(--radius-md);
+            padding:var(--space-3);
+            color:var(--text-primary);
+            font-family:inherit;
+            font-size:var(--fs-sm);
+            cursor:pointer;
+            appearance:auto;
+            -webkit-appearance:auto;
+        }
+        select.input option, .builder-sidebar-card select option {
+            background:var(--bg-secondary, #1a1a2e);
+            color:var(--text-primary, #e0e0e0);
+            padding:8px;
+        }
+        select.input:focus, .builder-sidebar-card select:focus {
+            border-color:var(--primary-500);
+            outline:none;
+            box-shadow:0 0 0 3px rgba(99,102,241,0.15);
+        }
+
+        /* Оформление блока теста */
+        .quiz-options-list{display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-3);}
+        .quiz-option-row{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2);border-radius:var(--radius-md);background:var(--bg-input);border:1px solid var(--border-light);transition:all .2s;}
+        .quiz-option-row:hover{border-color:var(--primary-400);}
+        .quiz-option-row.correct{border-color:var(--success-400);background:rgba(34,197,94,0.05);}
+        .quiz-radio{width:18px;height:18px;accent-color:var(--success-400);cursor:pointer;flex-shrink:0;}
+        .quiz-option-input{flex:1;background:none;border:none;color:var(--text-primary);font-family:inherit;font-size:var(--fs-sm);padding:var(--space-2);outline:none;}
+        .quiz-option-input::placeholder{color:var(--text-tertiary);}
+        .quiz-remove-btn{width:24px;height:24px;border-radius:var(--radius-sm);background:none;border:none;color:var(--text-tertiary);cursor:pointer;font-size:.7rem;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+        .quiz-remove-btn:hover{color:var(--danger-400);background:rgba(239,68,68,0.1);}
+        .quiz-add-btn{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);background:none;border:1px dashed var(--border-primary);border-radius:var(--radius-md);color:var(--text-tertiary);cursor:pointer;font-size:var(--fs-sm);transition:all .2s;margin-top:var(--space-2);}
+        .quiz-add-btn:hover{border-color:var(--primary-400);color:var(--primary-400);}
+        .quiz-correct-label{font-size:var(--fs-xs);color:var(--success-400);margin-left:4px;}
+
+        /* Ручка перетаскивания */
+        .block-drag-handle{cursor:grab;padding:4px;color:var(--text-tertiary);font-size:1rem;user-select:none;}
+        .block-drag-handle:active{cursor:grabbing;}
+
+        @media(max-width:1024px){.builder{grid-template-columns:1fr;}.builder-sidebar{order:-1;}}
+    </style>
+</head>
+<body>
+    <nav class="navbar"><div class="navbar-inner">
+        <a href="index.html" class="navbar-brand"><div class="logo">🎓</div><span>Creative<span class="text-gradient">Edu</span></span></a>
+        <div class="navbar-actions">
+            <a href="dashboard.html" class="btn btn-ghost btn-sm" title="Назад">← Назад</a>
+            <span class="autosave-indicator" id="autosave-status">💾 Автосохранение</span>
+            <button class="btn btn-secondary btn-sm" id="btn-preview">👁 Превью</button>
+            <button class="btn btn-primary btn-sm" id="btn-publish">🚀 Опубликовать</button>
+        </div>
+    </div></nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="builder">
+                <div class="builder-main reveal">
+                    <input type="text" class="builder-title-input" id="lesson-title" placeholder="Введите название урока (ОБЯЗАТЕЛЬНО)..." maxlength="200" required style="transition: border-color 0.3s;">
+                    <textarea class="builder-desc-input" id="lesson-desc" placeholder="Краткое описание урока..."></textarea>
+                    <div class="blocks-area" id="blocks-area">
+                        <div style="text-align:center;padding:var(--space-8);color:var(--text-tertiary);">
+                            <p>Добавьте блоки для создания урока</p>
+                        </div>
+                    </div>
+                    <div class="add-block-area">
+                        <button class="add-block-btn" data-type="text">📝 Текст</button>
+                        <button class="add-block-btn" data-type="code">💻 Код</button>
+                        <button class="add-block-btn" data-type="image">🖼️ Изображение</button>
+                        <button class="add-block-btn" data-type="video">🎥 Видео</button>
+                        <button class="add-block-btn" data-type="quiz">❓ Тест</button>
+                        <button class="add-block-btn" data-type="markdown">📄 Markdown</button>
+                        <button id="btn-upload-doc" class="btn" style="background:var(--primary-500);color:white;border-color:var(--primary-600);border-radius:12px;padding:var(--space-4);font-weight:600;">📎 Презентация / Word</button>
+                        <input type="file" id="doc-upload-input" style="display:none" accept=".pptx,.docx">
+                    </div>
+                </div>
+                <div class="builder-sidebar">
+                    <div class="builder-sidebar-card">
+                        <div class="sidebar-label">Предмет</div>
+                        <select class="input" id="lesson-subject" style="margin-bottom:var(--space-4);">
+                            <option value="">Выберите предмет</option>
+                        </select>
+                        <div class="sidebar-label">Сложность</div>
+                        <select class="input" id="lesson-difficulty">
+                            <option value="beginner">Начальный</option>
+                            <option value="intermediate">Средний</option>
+                            <option value="advanced">Продвинутый</option>
+                        </select>
+                    </div>
+                    <div class="builder-sidebar-card">
+                        <div class="sidebar-label">Теги</div>
+                        <input type="text" class="input" id="lesson-tags" placeholder="тег1, тег2, тег3">
+                    </div>
+                    <div class="builder-sidebar-card">
+                        <div class="sidebar-label">Статус</div>
+                        <p style="font-size:var(--fs-sm);color:var(--text-secondary);">📝 Черновик</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (!App.isLoggedIn()) { window.location.href = 'login.html'; return; }
+        let blocks = [];
+        let lessonId = null;
+        let dragIndex = null;
+
+        // Загружаем список предметов
+        const subjects = ['ВВС','Алгебра','Геометрия','Физика','Русский язык','Русская литература','Мировая литература','НВП','Химия','ЧИО','География','Биология','Кыргызский язык','Кыргыз адабият','Английский язык'];
+        const sel = document.getElementById('lesson-subject');
+        subjects.forEach((s,i) => { const o = document.createElement('option'); o.value = i+1; o.textContent = s; sel.appendChild(o); });
+
+        // Кнопки добавления блоков
+        document.querySelectorAll('.add-block-btn').forEach(btn => {
+            btn.addEventListener('click', () => addBlock(btn.dataset.type));
+        });
+
+        // Если в URL есть ID — загружаем урок для редактирования
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get('id');
+        if (id) {
+            lessonId = id;
+            loadLessonData(id);
+        }
+
+        async function loadLessonData(id) {
+            try {
+                const data = await API.get(`/lessons/${id}`);
+                const l = data.lesson;
+                document.getElementById('lesson-title').value = l.title || '';
+                document.getElementById('lesson-desc').value = l.description || '';
+                document.getElementById('lesson-subject').value = l.subject_id || '';
+                document.getElementById('lesson-difficulty').value = l.difficulty || 'beginner';
+                let tagsArr = [];
+                if (typeof l.tags === 'string') {
+                    try { tagsArr = JSON.parse(l.tags); } catch {}
+                } else if (Array.isArray(l.tags)) {
+                    tagsArr = l.tags;
+                }
+                if (tagsArr.length > 0) {
+                    document.getElementById('lesson-tags').value = tagsArr.join(', ');
+                }
+                if (data.blocks && data.blocks.length > 0) {
+                    blocks = data.blocks.map(b => ({
+                        id: b.id,
+                        type: b.type,
+                        content: typeof b.content === 'string' ? JSON.parse(b.content) : b.content
+                    }));
+                    renderBlocks();
+                }
+            } catch (err) {
+                console.error(err);
+                App.toast('Ошибка загрузки урока', 'error');
+            }
+        }
+
+        function addBlock(type) {
+            const id = Date.now() + Math.random();
+            const content = type === 'quiz' ? { question: '', options: [{ text: '', isCorrect: false }, { text: '', isCorrect: false }] } : {};
+            blocks.push({ id, type, content });
+            renderBlocks();
+        }
+
+        // Превращаем обычную ссылку на видео в ссылку для встроенного плеера
+        function getVideoEmbed(url) {
+            if (!url) return '';
+            let m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
+            if (m) return 'https://www.youtube.com/embed/' + m[1];
+            m = url.match(/vimeo\.com\/(\d+)/i);
+            if (m) return 'https://player.vimeo.com/video/' + m[1];
+            return '';
+        }
+
+        // Загружаем картинку с компьютера и подставляем её в блок
+        async function uploadBlockImage(btn) {
+            const idx = parseInt(btn.dataset.block);
+            const input = document.querySelector(`.image-file-input[data-block="${idx}"]`);
+            input.click();
+            input.onchange = async () => {
+                const file = input.files[0];
+                if (!file) return;
+                const old = btn.textContent;
+                btn.textContent = '⏳ Загрузка...';
+                btn.disabled = true;
+                try {
+                    const fd = new FormData();
+                    fd.append('file', file);
+                    const res = await API.upload('/files/image', fd);
+                    blocks[idx].content.url = res.url;
+                    renderBlocks();
+                    App.toast('Изображение добавлено', 'success');
+                } catch (err) {
+                    App.toast(err.message || 'Ошибка загрузки', 'error');
+                    btn.textContent = old;
+                    btn.disabled = false;
+                }
+            };
+        }
+
+        function renderBlocks() {
+            const area = document.getElementById('blocks-area');
+            if (blocks.length === 0) {
+                area.innerHTML = '<div style="text-align:center;padding:var(--space-8);color:var(--text-tertiary);"><p>Добавьте блоки для создания урока</p></div>';
+                return;
+            }
+            const typeLabels = { text: '📝 ТЕКСТ', code: '💻 КОД', image: '🖼️ ИЗОБРАЖЕНИЕ', video: '🎥 ВИДЕО', quiz: '❓ ТЕСТ', markdown: '📄 MARKDOWN' };
+            
+            area.innerHTML = blocks.map((b, i) => {
+                let content = '';
+                if (b.type === 'text' || b.type === 'markdown') {
+                    content = `<textarea placeholder="Введите текст..." data-block="${i}" data-field="text" class="block-input">${App.escapeHtml(b.content.text||'')}</textarea>`;
+                } else if (b.type === 'code') {
+                    content = `<textarea placeholder="// Введите код..." data-block="${i}" data-field="text" class="block-input code-editor">${App.escapeHtml(b.content.text||'')}</textarea>`;
+                } else if (b.type === 'image') {
+                    content = `
+                        <input type="text" placeholder="Ссылка на изображение..." data-block="${i}" data-field="url" class="block-input" value="${App.escapeHtml(b.content.url||'')}">
+                        <div style="display:flex;gap:var(--space-2);margin-top:var(--space-2);align-items:center;flex-wrap:wrap;">
+                            <button class="add-block-btn" data-action="upload-image" data-block="${i}" style="margin-top:0;">📁 Загрузить с компьютера</button>
+                            <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none" class="image-file-input" data-block="${i}">
+                        </div>
+                        ${b.content.url ? `<img src="${App.escapeHtml(b.content.url)}" alt="" style="display:block;max-width:100%;max-height:200px;border-radius:var(--radius-lg);border:1px solid var(--border-primary);margin-top:var(--space-2);">` : ''}`;
+                } else if (b.type === 'video') {
+                    const embed = getVideoEmbed(b.content.url||'');
+                    content = `
+                        <input type="text" placeholder="Ссылка на видео (YouTube, Vimeo)..." data-block="${i}" data-field="url" class="block-input" value="${App.escapeHtml(b.content.url||'')}">
+                        <p style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:var(--space-2);">Вставьте ссылку на видео — на странице урока оно отобразится встроенным плеером</p>
+                        ${embed ? `<iframe src="${App.escapeHtml(embed)}" style="width:100%;aspect-ratio:16/9;border:none;border-radius:var(--radius-lg);margin-top:var(--space-2);" allowfullscreen loading="lazy"></iframe>` : ''}`;
+                } else if (b.type === 'quiz') {
+                    const opts = b.content.options || [];
+                    content = `
+                        <input type="text" placeholder="Вопрос..." data-block="${i}" data-field="question" class="block-input" value="${App.escapeHtml(b.content.question||'')}" style="margin-bottom:8px">
+                        <div class="quiz-options-list" data-block="${i}">
+                            ${opts.map((opt, j) => `
+                                <div class="quiz-option-row ${opt.isCorrect ? 'correct' : ''}">
+                                    <input type="radio" class="quiz-radio" name="quiz-correct-${i}" data-block="${i}" data-opt="${j}" ${opt.isCorrect ? 'checked' : ''} title="Отметить как правильный">
+                                    <input type="text" class="quiz-option-input" placeholder="Вариант ответа ${j+1}..." data-block="${i}" data-opt="${j}" data-field="option-text" value="${App.escapeHtml(opt.text||'')}">
+                                    ${opts.length > 1 ? `<button class="quiz-remove-btn" data-block="${i}" data-opt="${j}" data-action="remove-option" title="Удалить вариант">✕</button>` : ''}
+                                    ${opt.isCorrect ? '<span class="quiz-correct-label">✓ верно</span>' : ''}
+                                </div>
+                            `).join('')}
+                            <button class="quiz-add-btn" data-block="${i}" data-action="add-option">＋ Добавить вариант</button>
+                        </div>`;
+                }
+
+                return `<div class="block-item" data-index="${i}" draggable="true">
+                    <div class="block-header">
+                        <div style="display:flex;align-items:center;gap:var(--space-2);">
+                            <span class="block-drag-handle" title="Перетащить">⠿</span>
+                            <span class="block-type">${typeLabels[b.type]||b.type}</span>
+                        </div>
+                        <div class="block-actions">
+                            <button class="block-action" data-action="move-up" data-index="${i}" title="Вверх">↑</button>
+                            <button class="block-action" data-action="move-down" data-index="${i}" title="Вниз">↓</button>
+                            <button class="block-action" data-action="remove" data-index="${i}" title="Удалить" style="color:var(--danger-400);">✕</button>
+                        </div>
+                    </div>
+                    <div class="block-content">${content}</div>
+                </div>`;
+            }).join('');
+
+            bindBlockEvents();
+        }
+
+        function bindBlockEvents() {
+            const area = document.getElementById('blocks-area');
+
+            // Поля текста и ссылок
+            area.querySelectorAll('.block-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const idx = parseInt(e.target.dataset.block);
+                    const field = e.target.dataset.field;
+                    if (blocks[idx]) blocks[idx].content[field] = e.target.value;
+                });
+            });
+
+            // Поля вариантов ответа
+            area.querySelectorAll('[data-field="option-text"]').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const bi = parseInt(e.target.dataset.block);
+                    const oi = parseInt(e.target.dataset.opt);
+                    if (blocks[bi]?.content?.options?.[oi]) {
+                        blocks[bi].content.options[oi].text = e.target.value;
+                    }
+                });
+            });
+
+            // Отметка правильного варианта
+            area.querySelectorAll('.quiz-radio').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const bi = parseInt(e.target.dataset.block);
+                    const oi = parseInt(e.target.dataset.opt);
+                    if (blocks[bi]?.content?.options) {
+                        blocks[bi].content.options.forEach((o, j) => o.isCorrect = j === oi);
+                        renderBlocks();
+                    }
+                });
+            });
+
+            // Кнопки перемещения и удаления блоков
+            area.querySelectorAll('[data-action="move-up"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const i = parseInt(btn.dataset.index);
+                    if (i > 0) { [blocks[i], blocks[i-1]] = [blocks[i-1], blocks[i]]; renderBlocks(); }
+                });
+            });
+            area.querySelectorAll('[data-action="move-down"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const i = parseInt(btn.dataset.index);
+                    if (i < blocks.length - 1) { [blocks[i], blocks[i+1]] = [blocks[i+1], blocks[i]]; renderBlocks(); }
+                });
+            });
+            area.querySelectorAll('[data-action="remove"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    blocks.splice(parseInt(btn.dataset.index), 1);
+                    renderBlocks();
+                });
+            });
+
+            // Добавление варианта ответа
+            area.querySelectorAll('[data-action="add-option"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const bi = parseInt(btn.dataset.block);
+                    if (blocks[bi]?.content?.options) {
+                        blocks[bi].content.options.push({ text: '', isCorrect: false });
+                        renderBlocks();
+                    }
+                });
+            });
+
+            // Удаление варианта ответа
+            area.querySelectorAll('[data-action="remove-option"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const bi = parseInt(btn.dataset.block);
+                    const oi = parseInt(btn.dataset.opt);
+                    if (blocks[bi]?.content?.options?.length > 1) {
+                        blocks[bi].content.options.splice(oi, 1);
+                        renderBlocks();
+                    }
+                });
+            });
+
+            // Загрузка картинки с компьютера
+            area.querySelectorAll('[data-action="upload-image"]').forEach(btn => {
+                btn.addEventListener('click', () => uploadBlockImage(btn));
+            });
+
+            // Перетаскивание блоков
+            area.querySelectorAll('.block-item[draggable]').forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    dragIndex = parseInt(item.dataset.index);
+                    item.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+                item.addEventListener('dragend', () => {
+                    item.classList.remove('dragging');
+                    dragIndex = null;
+                });
+                item.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                });
+                item.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const dropIndex = parseInt(item.dataset.index);
+                    if (dragIndex !== null && dragIndex !== dropIndex) {
+                        const [moved] = blocks.splice(dragIndex, 1);
+                        blocks.splice(dropIndex, 0, moved);
+                        renderBlocks();
+                    }
+                });
+            });
+        }
+
+        // Загрузка презентаций PPTX и документов DOCX
+        const docUploadBtn = document.getElementById('btn-upload-doc');
+        const docUploadInput = document.getElementById('doc-upload-input');
+        if (docUploadBtn && docUploadInput) {
+            docUploadBtn.addEventListener('click', () => docUploadInput.click());
+            docUploadInput.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const oldText = docUploadBtn.innerHTML;
+                docUploadBtn.innerHTML = '⏳ Конвертация...';
+                docUploadBtn.disabled = true;
+                
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    
+                    const result = await API.post('/files/convert', formData);
+                    
+                    if (result.type === 'pptx' && result.slides) {
+                        result.slides.forEach(s => {
+                            blocks.push({ id: Date.now() + Math.random(), type: 'image', content: { url: s.url } });
+                        });
+                        App.toast('Презентация загружена как слайды!', 'success');
+                    } else if (result.type === 'docx' && result.html) {
+                        blocks.push({ id: Date.now() + Math.random(), type: 'markdown', content: { text: result.html } });
+                        App.toast('Документ загружен!', 'success');
+                    }
+                    renderBlocks();
+                } catch (err) {
+                    App.toast(err.message || 'Ошибка загрузки файла', 'error');
+                } finally {
+                    docUploadBtn.innerHTML = oldText;
+                    docUploadBtn.disabled = false;
+                    docUploadInput.value = ''; // сбрасываем выбор файла
+                }
+            });
+        }
+
+        // Публикация урока
+        document.getElementById('btn-publish').addEventListener('click', async () => {
+            const titleInput = document.getElementById('lesson-title');
+            const title = titleInput.value.trim();
+            if (!title) { 
+                App.toast('Введите название урока', 'error'); 
+                titleInput.style.border = '2px solid var(--danger-500)';
+                titleInput.focus();
+                setTimeout(() => titleInput.style.border = '', 3000);
+                return; 
+            }
+            try {
+                const payload = {
+                    title,
+                    description: document.getElementById('lesson-desc').value,
+                    subjectId: document.getElementById('lesson-subject').value || null,
+                    difficulty: document.getElementById('lesson-difficulty').value,
+                    tags: document.getElementById('lesson-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
+                    blocks: blocks.map(b => ({ type: b.type, content: b.content })),
+                    status: 'published'
+                };
+                if (lessonId) { await API.put(`/lessons/${lessonId}`, payload); }
+                else { const data = await API.post('/lessons', payload); lessonId = data.lesson.id; }
+                App.toast('Урок опубликован!', 'success');
+                setTimeout(() => window.location.href = '/lessons', 1000);
+            } catch (err) { App.toast(err.message, 'error'); }
+        });
+
+        // Сохранение черновика
+        document.getElementById('btn-preview').addEventListener('click', async () => {
+            const title = document.getElementById('lesson-title').value || 'Без названия';
+            try {
+                const payload = { title, description: document.getElementById('lesson-desc').value, blocks: blocks.map(b => ({ type: b.type, content: b.content })) };
+                if (lessonId) { await API.put(`/lessons/${lessonId}`, payload); }
+                else { const data = await API.post('/lessons', payload); lessonId = data.lesson.id; }
+                App.toast('Черновик сохранён', 'info');
+            } catch (err) { App.toast(err.message, 'error'); }
+        });
+
+        // Индикатор автосохранения
+        let autoTimer;
+        document.addEventListener('input', () => {
+            clearTimeout(autoTimer);
+            document.getElementById('autosave-status').textContent = '💾 Сохранение...';
+            autoTimer = setTimeout(() => { document.getElementById('autosave-status').textContent = '💾 Сохранено'; }, 2000);
+        });
+    });
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Уроки — CreativeEdu</title>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <style>
+        .lessons-header{padding:var(--space-8) 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-4);}
+        .lessons-filters{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-6);}
+        .filter-btn{padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);font-size:var(--fs-sm);color:var(--text-secondary);background:var(--bg-glass);border:1px solid var(--border-primary);cursor:pointer;transition:all .2s;}
+        .filter-btn:hover,.filter-btn.active{background:rgba(99,102,241,.15);color:var(--primary-400);border-color:var(--primary-500);}
+        .search-bar{display:flex;gap:var(--space-3);max-width:400px;width:100%;}
+        .search-bar .input{flex:1;}
+        .lessons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:var(--space-6);}
+        .lesson-card{border-radius:var(--radius-xl);background:var(--bg-card);border:1px solid var(--border-primary);overflow:hidden;transition:all .3s var(--ease-out);text-decoration:none;display:block;}
+        .lesson-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);border-color:rgba(99,102,241,.2);}
+        .lesson-card-cover{height:160px;background:var(--gradient-card);display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;overflow:hidden;}
+        .lesson-card-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--bg-card),transparent);}
+        .lesson-card-body{padding:var(--space-5);}
+        .lesson-card-subject{font-size:var(--fs-xs);font-weight:var(--fw-semibold);color:var(--primary-400);margin-bottom:var(--space-2);}
+        .lesson-card-title{font-size:var(--fs-lg);font-weight:var(--fw-bold);color:var(--text-primary);margin-bottom:var(--space-2);line-height:var(--lh-tight);}
+        .lesson-card-desc{font-size:var(--fs-sm);color:var(--text-tertiary);margin-bottom:var(--space-4);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+        .lesson-card-footer{display:flex;justify-content:space-between;align-items:center;padding-top:var(--space-3);border-top:1px solid var(--border-light);}
+        .lesson-card-author{display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-xs);color:var(--text-secondary);}
+        .lesson-card-stats{display:flex;gap:var(--space-3);font-size:var(--fs-xs);color:var(--text-tertiary);}
+        .empty-state{text-align:center;padding:var(--space-16);color:var(--text-tertiary);}
+        .empty-state p{font-size:var(--fs-lg);margin-bottom:var(--space-4);}
+    </style>
+</head>
+<body>
+    <nav class="navbar"><div class="navbar-inner">
+        <a href="index.html" class="navbar-brand"><div class="logo">🎓</div><span>Creative<span class="text-gradient">Edu</span></span></a>
+        <div class="navbar-links" id="nav-links">
+            <a href="dashboard.html" class="navbar-link">Кабинет</a>
+            <a href="subjects.html" class="navbar-link">Предметы</a>
+            <a href="lessons.html" class="navbar-link active">Уроки</a>
+            <a href="whiteboard.html" class="navbar-link">Доска</a>
+        </div>
+        <div class="navbar-actions">
+            <button class="btn-icon btn-ghost" id="theme-toggle">☀️</button>
+            <a href="login.html" class="btn btn-primary btn-sm" id="nav-auth">Войти</a>
+        </div>
+        <button class="navbar-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+    </div></nav>
+
+    <main class="main-content">
+        <div class="container" style="padding-bottom:var(--space-16);">
+            <div class="lessons-header reveal">
+                <div><h1>Уроки</h1><p style="color:var(--text-tertiary);margin-top:var(--space-2);">Изучайте и создавайте интерактивные уроки</p></div>
+                <div class="search-bar">
+                    <input type="text" class="input" id="search-input" placeholder="🔍 Поиск уроков...">
+                </div>
+            </div>
+            <div class="lessons-filters reveal" id="filters">
+                <button class="filter-btn active" data-filter="all">Все</button>
+                <button class="filter-btn" data-filter="newest">Новые</button>
+                <button class="filter-btn" data-filter="popular">Популярные</button>
+                <button class="filter-btn" data-filter="liked">По лайкам</button>
+            </div>
+            <div class="lessons-grid stagger" id="lessons-grid">
+                <div class="skeleton" style="height:300px;border-radius:var(--radius-xl);"></div>
+                <div class="skeleton" style="height:300px;border-radius:var(--radius-xl);"></div>
+                <div class="skeleton" style="height:300px;border-radius:var(--radius-xl);"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if(App.isLoggedIn()){document.getElementById('nav-auth').textContent='Кабинет';document.getElementById('nav-auth').href='/dashboard';}
+            let currentSort = 'newest';
+            const icons = ['📚','📐','⚡','🧪','📝','🌍','🎯','📏','🧬','🗺️','📖','🏔️','🌐'];
+
+            async function loadLessons(sort='newest',search='') {
+                const grid = document.getElementById('lessons-grid');
+                try {
+                    const data = await API.get(`/lessons?sort=${sort}&search=${encodeURIComponent(search)}&limit=20`);
+                    if(!data.lessons||data.lessons.length===0){
+                        grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><p>Уроков пока нет</p><a href="/lesson-builder" class="btn btn-primary">Создать первый урок</a></div>';
+                        return;
+                    }
+                    grid.innerHTML = data.lessons.map((l,i)=>`
+                        <a href="/lesson-view?id=${l.id}" class="lesson-card">
+                            <div class="lesson-card-cover" style="background:linear-gradient(135deg,${l.subject_color||'#6366f1'}22,${l.subject_color||'#a855f7'}11);">${icons[i%icons.length]}</div>
+                            <div class="lesson-card-body">
+                                <div class="lesson-card-subject">${l.subject_name||'Общее'}</div>
+                                <div class="lesson-card-title">${l.title}</div>
+                                <div class="lesson-card-desc">${l.description||'Без описания'}</div>
+                                <div class="lesson-card-footer">
+                                    <div class="lesson-card-author"><div class="avatar avatar-sm">${(l.author_name||'U')[0].toUpperCase()}</div>${l.author_name||'Автор'}</div>
+                                    <div class="lesson-card-stats"><span>👁 ${l.views_count||0}</span><span>❤️ ${l.likes_count||0}</span></div>
+                                </div>
+                            </div>
+                        </a>
+                    `).join('');
+                } catch(e){ grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><p>Не удалось загрузить уроки</p></div>'; }
+            }
+            loadLessons();
+
+            document.querySelectorAll('.filter-btn').forEach(btn=>{
+                btn.addEventListener('click',()=>{
+                    document.querySelector('.filter-btn.active')?.classList.remove('active');
+                    btn.classList.add('active');
+                    currentSort = btn.dataset.filter==='all'?'newest':btn.dataset.filter;
+                    loadLessons(currentSort, document.getElementById('search-input').value);
+                });
+            });
+
+            let searchTimeout;
+            document.getElementById('search-input').addEventListener('input',(e)=>{
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(()=>loadLessons(currentSort,e.target.value),400);
+            });
+        });
+    </script>
+</body>
+</html>
+
+

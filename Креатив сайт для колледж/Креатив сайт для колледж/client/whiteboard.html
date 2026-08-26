@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивная доска — CreativeEdu</title>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{overflow:hidden;background:var(--bg-primary);}
+        .wb-app{display:flex;flex-direction:column;height:100vh;width:100vw;}
+        .wb-toolbar{height:60px;background:var(--bg-secondary);border-top:1px solid var(--border-primary);display:flex;flex-direction:row;align-items:center;padding:0 16px;gap:8px;z-index:10;overflow-x:auto;order:3;}
+        .wb-tool{width:40px;height:40px;border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;color:var(--text-secondary);font-size:1.1rem;border:none;background:none;}
+        .wb-tool:hover{background:var(--bg-glass-heavy);color:var(--text-primary);}
+        .wb-tool.active{background:rgba(99,102,241,.15);color:var(--primary-400);}
+        .wb-divider{width:1px;height:32px;background:var(--border-primary);margin:0 4px;}
+        .wb-main{flex:1;display:flex;flex-direction:column;position:relative;order:2;}
+        .wb-topbar{height:48px;background:var(--bg-secondary);border-bottom:1px solid var(--border-primary);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:10;order:1;}
+        .wb-topbar-left{display:flex;align-items:center;gap:12px;}
+        .wb-topbar-right{display:flex;align-items:center;gap:8px;}
+        .wb-title{font-size:var(--fs-sm);font-weight:var(--fw-semibold);color:var(--text-primary);background:none;border:none;outline:none;width:200px;}
+        .wb-canvas-wrap{flex:1;position:relative;overflow:hidden;cursor:crosshair;}
+        .wb-canvas-wrap canvas{position:absolute;top:0;left:0;}
+        #preview-canvas{pointer-events:none;z-index:2;}
+        .wb-status{height:36px;background:var(--bg-secondary);border-bottom:1px solid var(--border-primary);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:12px;color:var(--text-tertiary);order:2;}
+        .wb-color-section{display:flex;flex-direction:row;gap:8px;align-items:center;}
+        .wb-color-picker{display:flex;gap:4px;flex-wrap:nowrap;justify-content:center;}
+        .wb-color{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;}
+        .wb-color:hover,.wb-color.active{border-color:var(--text-primary);transform:scale(1.2);}
+        .wb-color-custom{width:24px;height:24px;border:none;border-radius:var(--radius-md);cursor:pointer;background:none;padding:0;}
+        .wb-color-custom::-webkit-color-swatch-wrapper{padding:0;}
+        .wb-color-custom::-webkit-color-swatch{border:2px solid var(--border-primary);border-radius:var(--radius-md);}
+        .wb-size-picker{display:flex;flex-direction:row;gap:8px;align-items:center;}
+        .wb-size{width:var(--s);height:var(--s);border-radius:50%;background:var(--text-secondary);cursor:pointer;transition:all .15s;}
+        .wb-size:hover,.wb-size.active{background:var(--primary-400);}
+        .shapes-menu{position:absolute;bottom:65px;left:250px;background:var(--bg-secondary);border:1px solid var(--border-primary);border-radius:var(--radius-md);display:none;flex-direction:row;padding:4px;gap:4px;z-index:100;box-shadow:0 10px 25px rgba(0,0,0,0.5);}
+        .shapes-menu.active{display:flex;}
+        .pagination-controls{display:flex;align-items:center;gap:12px;font-weight:600;}
+        .btn-page{background:var(--bg-glass);border:1px solid var(--border-primary);color:var(--text-primary);border-radius:4px;padding:4px 8px;cursor:pointer;font-size:12px;}
+        .btn-page:hover{background:var(--primary-500);color:white;}
+        /* Оверлей слайдов */
+        .slide-overlay{position:absolute;top:0;left:0;right:0;bottom:0;z-index:5;display:none;flex-direction:column;background:rgba(0,0,0,0.85);}
+        .slide-overlay.active{display:flex;}
+        .slide-container{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;padding:20px;}
+        .slide-container img,.slide-container .docx-wrap{max-width:90%;max-height:90%;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.5);}
+        .docx-wrap{background:var(--bg-card);padding:40px;border-radius:var(--radius-xl);max-height:80vh;overflow-y:auto;width:800px;}
+        .slide-nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px;background:var(--bg-secondary);}
+        .slide-nav button{padding:8px 16px;border-radius:var(--radius-md);border:1px solid var(--border-primary);background:var(--bg-glass);color:var(--text-primary);cursor:pointer;font-size:var(--fs-sm);}
+        .slide-nav button:hover{background:var(--primary-500);color:white;}
+        .slide-nav span{color:var(--text-secondary);font-size:var(--fs-sm);}
+    </style>
+</head>
+<body>
+    <div class="wb-app">
+        <div class="wb-topbar">
+            <div class="wb-topbar-left">
+                <a href="dashboard.html" class="btn btn-ghost btn-sm" title="Назад" style="font-size:18px;padding:0 8px;">🏠</a>
+                <input type="text" class="wb-title" id="board-title" value="Новая доска" placeholder="Название доски...">
+                <span class="badge badge-success" id="save-status" style="font-size:10px;">Сохранено</span>
+            </div>
+            <div class="wb-topbar-right">
+                <button class="btn btn-ghost btn-sm" id="btn-file" title="Загрузить файл">📎 Файл</button>
+                <input type="file" id="file-input" accept=".pptx,.docx,.pdf,.png,.jpg,.jpeg,.gif,.webp" style="display:none;">
+                <button class="btn btn-ghost btn-sm" id="btn-undo" title="Отменить">↩️</button>
+                <button class="btn btn-ghost btn-sm" id="btn-redo" title="Повторить">↪️</button>
+                <button class="btn btn-ghost btn-sm" id="btn-clear" title="Очистить">🗑️</button>
+                <button class="btn btn-ghost btn-sm" id="btn-export" title="Скачать PNG">📥</button>
+                <button class="btn btn-primary btn-sm" id="btn-save">💾 Сохранить</button>
+            </div>
+        </div>
+
+        <div class="wb-toolbar" id="toolbar">
+            <button class="wb-tool active" data-tool="pencil" title="Карандаш">✏️</button>
+            <button class="wb-tool" data-tool="brush" title="Кисть">🖌️</button>
+            <button class="wb-tool" data-tool="eraser" title="Ластик">🧹</button>
+            <div class="wb-divider"></div>
+            <button class="wb-tool" id="btn-shapes" title="Фигуры">🔷</button>
+            <div class="shapes-menu" id="shapes-menu">
+                <button class="wb-tool" data-tool="line" title="Линия">📏</button>
+                <button class="wb-tool" data-tool="arrow" title="Стрелка">➡️</button>
+                <button class="wb-tool" data-tool="rect" title="Прямоугольник">⬜</button>
+                <button class="wb-tool" data-tool="circle" title="Круг">⭕</button>
+                <button class="wb-tool" data-tool="triangle" title="Треугольник">🔺</button>
+                <button class="wb-tool" data-tool="star" title="Звезда">⭐</button>
+                <button class="wb-tool" data-tool="diamond" title="Ромб">💠</button>
+                <button class="wb-tool" data-tool="pentagon" title="Пятиугольник">⬟</button>
+                <button class="wb-tool" data-tool="hexagon" title="Шестиугольник">⬡</button>
+            </div>
+            <div class="wb-divider"></div>
+            <button class="wb-tool" data-tool="text" title="Текст">🔤</button>
+            <button class="wb-tool" data-tool="move" title="Перемещение">✋</button>
+            <div class="wb-divider"></div>
+            <div class="wb-color-section">
+                <div class="wb-color-picker" id="colors">
+                    <div class="wb-color active" data-color="#ffffff" style="background:#ffffff;"></div>
+                    <div class="wb-color" data-color="#ef4444" style="background:#ef4444;"></div>
+                    <div class="wb-color" data-color="#f59e0b" style="background:#f59e0b;"></div>
+                    <div class="wb-color" data-color="#22c55e" style="background:#22c55e;"></div>
+                    <div class="wb-color" data-color="#3b82f6" style="background:#3b82f6;"></div>
+                    <div class="wb-color" data-color="#a855f7" style="background:#a855f7;"></div>
+                    <div class="wb-color" data-color="#ec4899" style="background:#ec4899;"></div>
+                    <div class="wb-color" data-color="#000000" style="background:#000000;border:1px solid var(--border-primary);"></div>
+                </div>
+                <input type="color" class="wb-color-custom" id="custom-color" value="#6366f1" title="Выбрать цвет">
+            </div>
+            <div class="wb-divider"></div>
+            <div class="wb-size-picker" id="sizes">
+                <div class="wb-size active" data-size="2" style="--s:6px;"></div>
+                <div class="wb-size" data-size="4" style="--s:10px;"></div>
+                <div class="wb-size" data-size="8" style="--s:14px;"></div>
+                <div class="wb-size" data-size="16" style="--s:18px;"></div>
+            </div>
+        </div>
+
+        <div class="wb-main">
+
+
+            <div class="wb-canvas-wrap" id="canvas-wrap">
+                <canvas id="wb-canvas"></canvas>
+                <canvas id="preview-canvas"></canvas>
+            </div>
+
+            <!-- Оверлей просмотра слайдов/документов -->
+            <div class="slide-overlay" id="slide-overlay">
+                <div class="slide-container" id="slide-container"></div>
+                <div class="slide-nav">
+                    <button id="slide-prev">← Назад</button>
+                    <span id="slide-info">1 / 1</span>
+                    <button id="slide-next">Далее →</button>
+                    <button id="slide-draw">🖌 Рисовать поверх</button>
+                    <button id="slide-close" style="margin-left:auto;">✕ Закрыть</button>
+                </div>
+            </div>
+
+            <div class="wb-status">
+                <span id="status-coords">0, 0</span>
+                <div class="pagination-controls">
+                    <button class="btn-page" id="btn-page-prev">❮</button>
+                    <span id="page-indicator">Страница 1 / 1</span>
+                    <button class="btn-page" id="btn-page-next">❯</button>
+                    <button class="btn-page" id="btn-page-new" style="background:var(--success-500);border:none;">➕</button>
+                </div>
+                <span id="status-zoom">100%</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const canvas = document.getElementById('wb-canvas');
+        const ctx = canvas.getContext('2d');
+        const previewCanvas = document.getElementById('preview-canvas');
+        const previewCtx = previewCanvas.getContext('2d');
+        const wrap = document.getElementById('canvas-wrap');
+
+        let tool = 'pencil', color = '#ffffff', lineWidth = 2;
+        let drawing = false, startX, startY, lastX, lastY;
+        const shapeTools = ['line', 'arrow', 'rect', 'circle', 'triangle', 'star', 'diamond', 'pentagon', 'hexagon'];
+        let savedBoardId = null;
+
+        let boards = [{ history: [], historyIndex: -1 }];
+        let activeBoard = 0;
+
+        function resize() {
+            canvas.width = previewCanvas.width = wrap.clientWidth;
+            canvas.height = previewCanvas.height = wrap.clientHeight;
+            redraw();
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        function saveState() {
+            const b = boards[activeBoard];
+            b.historyIndex++;
+            b.history = b.history.slice(0, b.historyIndex);
+            b.history.push(canvas.toDataURL());
+            if (b.history.length > 50) { b.history.shift(); b.historyIndex--; }
+        }
+
+        function redraw() {
+            const b = boards[activeBoard];
+            if (b.historyIndex >= 0 && b.history[b.historyIndex]) {
+                const img = new Image();
+                img.onload = () => { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0); };
+                img.src = b.history[b.historyIndex];
+            } else {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+            }
+        }
+        saveState();
+
+        function updatePagination() {
+            document.getElementById('page-indicator').textContent = `Страница ${activeBoard + 1} / ${boards.length}`;
+        }
+
+        document.getElementById('btn-page-new').addEventListener('click', () => {
+            boards.push({ history: [], historyIndex: -1 });
+            activeBoard = boards.length - 1;
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            saveState();
+            updatePagination();
+        });
+
+        document.getElementById('btn-page-prev').addEventListener('click', () => {
+            if (activeBoard > 0) { activeBoard--; redraw(); updatePagination(); }
+        });
+
+        document.getElementById('btn-page-next').addEventListener('click', () => {
+            if (activeBoard < boards.length - 1) { activeBoard++; redraw(); updatePagination(); }
+        });
+
+        // Показать/скрыть меню фигур
+        const btnShapes = document.getElementById('btn-shapes');
+        const shapesMenu = document.getElementById('shapes-menu');
+        if (btnShapes) {
+            btnShapes.addEventListener('click', () => {
+                shapesMenu.classList.toggle('active');
+            });
+        }
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#btn-shapes') && !e.target.closest('#shapes-menu')) {
+                shapesMenu.classList.remove('active');
+            }
+        });
+
+        // Выбор инструмента
+        document.querySelectorAll('[data-tool]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelector('[data-tool].active')?.classList.remove('active');
+                btn.classList.add('active');
+                tool = btn.dataset.tool;
+                wrap.style.cursor = tool === 'move' ? 'grab' : tool === 'eraser' ? 'cell' : 'crosshair';
+            });
+        });
+
+        // Выбор цвета
+        document.querySelectorAll('[data-color]').forEach(el => {
+            el.addEventListener('click', () => {
+                document.querySelector('[data-color].active')?.classList.remove('active');
+                el.classList.add('active');
+                color = el.dataset.color;
+                document.getElementById('custom-color').value = color;
+            });
+        });
+
+        // Пипетка — миллионы цветов
+        document.getElementById('custom-color').addEventListener('input', (e) => {
+            color = e.target.value;
+            document.querySelector('[data-color].active')?.classList.remove('active');
+        });
+
+        // Выбор толщины линии
+        document.querySelectorAll('[data-size]').forEach(el => {
+            el.addEventListener('click', () => {
+                document.querySelector('[data-size].active')?.classList.remove('active');
+                el.classList.add('active');
+                lineWidth = parseInt(el.dataset.size);
+            });
+        });
+
+        function drawShape(targetCtx, tool, sx, sy, ex, ey, strokeColor, lw) {
+            targetCtx.strokeStyle = strokeColor;
+            targetCtx.lineWidth = lw;
+            targetCtx.lineCap = 'round';
+            targetCtx.lineJoin = 'round';
+            targetCtx.globalAlpha = 1;
+
+            if (tool === 'line') {
+                targetCtx.beginPath(); targetCtx.moveTo(sx, sy); targetCtx.lineTo(ex, ey); targetCtx.stroke();
+            } else if (tool === 'arrow') {
+                targetCtx.beginPath(); targetCtx.moveTo(sx, sy); targetCtx.lineTo(ex, ey); targetCtx.stroke();
+                const angle = Math.atan2(ey - sy, ex - sx);
+                const headLen = 15;
+                targetCtx.beginPath();
+                targetCtx.moveTo(ex, ey);
+                targetCtx.lineTo(ex - headLen * Math.cos(angle - Math.PI/6), ey - headLen * Math.sin(angle - Math.PI/6));
+                targetCtx.moveTo(ex, ey);
+                targetCtx.lineTo(ex - headLen * Math.cos(angle + Math.PI/6), ey - headLen * Math.sin(angle + Math.PI/6));
+                targetCtx.stroke();
+            } else if (tool === 'rect') {
+                targetCtx.strokeRect(sx, sy, ex - sx, ey - sy);
+            } else if (tool === 'circle') {
+                const rx = (ex - sx) / 2, ry = (ey - sy) / 2;
+                targetCtx.beginPath();
+                targetCtx.ellipse(sx + rx, sy + ry, Math.abs(rx), Math.abs(ry), 0, 0, Math.PI * 2);
+                targetCtx.stroke();
+            } else if (tool === 'triangle') {
+                targetCtx.beginPath();
+                targetCtx.moveTo(sx + (ex - sx) / 2, sy);
+                targetCtx.lineTo(ex, ey);
+                targetCtx.lineTo(sx, ey);
+                targetCtx.closePath();
+                targetCtx.stroke();
+            } else if (tool === 'diamond') {
+                targetCtx.beginPath();
+                targetCtx.moveTo(sx + (ex - sx) / 2, sy);
+                targetCtx.lineTo(ex, sy + (ey - sy) / 2);
+                targetCtx.lineTo(sx + (ex - sx) / 2, ey);
+                targetCtx.lineTo(sx, sy + (ey - sy) / 2);
+                targetCtx.closePath();
+                targetCtx.stroke();
+            } else if (tool === 'star') {
+                const cx = sx + (ex - sx) / 2;
+                const cy = sy + (ey - sy) / 2;
+                const outerRadius = Math.min(Math.abs(ex - sx), Math.abs(ey - sy)) / 2;
+                const innerRadius = outerRadius / 2;
+                const spikes = 5;
+                let rot = Math.PI / 2 * 3;
+                let x = cx, y = cy;
+                const step = Math.PI / spikes;
+
+                targetCtx.beginPath();
+                targetCtx.moveTo(cx, cy - outerRadius);
+                for (let i = 0; i < spikes; i++) {
+                    x = cx + Math.cos(rot) * outerRadius;
+                    y = cy + Math.sin(rot) * outerRadius;
+                    targetCtx.lineTo(x, y);
+                    rot += step;
+                    
+                    x = cx + Math.cos(rot) * innerRadius;
+                    y = cy + Math.sin(rot) * innerRadius;
+                    targetCtx.lineTo(x, y);
+                    rot += step;
+                }
+                targetCtx.lineTo(cx, cy - outerRadius);
+                targetCtx.closePath();
+                targetCtx.stroke();
+            } else if (tool === 'pentagon' || tool === 'hexagon') {
+                const cx = sx + (ex - sx) / 2;
+                const cy = sy + (ey - sy) / 2;
+                const radius = Math.min(Math.abs(ex - sx), Math.abs(ey - sy)) / 2;
+                const sides = tool === 'pentagon' ? 5 : 6;
+                let rot = Math.PI / 2 * 3;
+                const step = (Math.PI * 2) / sides;
+                
+                targetCtx.beginPath();
+                targetCtx.moveTo(cx, cy - radius);
+                for (let i = 0; i < sides; i++) {
+                    targetCtx.lineTo(cx + Math.cos(rot) * radius, cy + Math.sin(rot) * radius);
+                    rot += step;
+                }
+                targetCtx.closePath();
+                targetCtx.stroke();
+            }
+        }
+
+        // События рисования
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            startX = lastX = e.clientX - rect.left;
+            startY = lastY = e.clientY - rect.top;
+
+            if (tool === 'move') { wrap.style.cursor = 'grabbing'; return; }
+            if (tool === 'text') {
+                const text = prompt('Введите текст:');
+                if (text) {
+                    ctx.font = `${lineWidth * 6 + 12}px Inter, sans-serif`;
+                    ctx.fillStyle = color;
+                    ctx.fillText(text, startX, startY);
+                    saveState();
+                }
+                return;
+            }
+            drawing = true;
+            if (!shapeTools.includes(tool)) {
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.strokeStyle = tool === 'eraser' ? (getComputedStyle(document.body).getPropertyValue('--bg-primary').trim() || '#0a0a0f') : color;
+                ctx.lineWidth = tool === 'eraser' ? lineWidth * 4 : lineWidth;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            document.getElementById('status-coords').textContent = `${Math.round(x)}, ${Math.round(y)}`;
+
+            if (!drawing) return;
+
+            if (shapeTools.includes(tool)) {
+                // Живой предпросмотр фигуры на отдельном холсте
+                previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+                drawShape(previewCtx, tool, startX, startY, x, y, color, lineWidth);
+            } else if (tool === 'pencil' || tool === 'brush' || tool === 'eraser') {
+                ctx.globalAlpha = tool === 'brush' ? 0.6 : 1;
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                lastX = x; lastY = y;
+            }
+        });
+
+        canvas.addEventListener('mouseup', (e) => {
+            if (!drawing) { if (tool === 'move') wrap.style.cursor = 'grab'; return; }
+            drawing = false;
+            const rect = canvas.getBoundingClientRect();
+            const endX = e.clientX - rect.left;
+            const endY = e.clientY - rect.top;
+            ctx.globalAlpha = 1;
+
+            if (shapeTools.includes(tool)) {
+                previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+                drawShape(ctx, tool, startX, startY, endX, endY, color, lineWidth);
+            }
+            saveState();
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            if (drawing) { drawing = false; previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height); saveState(); }
+        });
+
+        // Отмена / Повтор / Очистка / Экспорт
+        document.getElementById('btn-undo').addEventListener('click', () => { const b = boards[activeBoard]; if (b.historyIndex > 0) { b.historyIndex--; redraw(); } });
+        document.getElementById('btn-redo').addEventListener('click', () => { const b = boards[activeBoard]; if (b.historyIndex < b.history.length - 1) { b.historyIndex++; redraw(); } });
+        document.getElementById('btn-clear').addEventListener('click', () => { if (confirm('Очистить доску?')) { ctx.clearRect(0, 0, canvas.width, canvas.height); saveState(); } });
+        document.getElementById('btn-export').addEventListener('click', () => {
+            const link = document.createElement('a'); link.download = `whiteboard-${Date.now()}.png`; link.href = canvas.toDataURL('image/png'); link.click();
+        });
+        document.getElementById('btn-save').addEventListener('click', async () => {
+            if (!App.isLoggedIn()) { App.toast('Войдите в систему, чтобы сохранять доски', 'warning'); return; }
+            const status = document.getElementById('save-status');
+            status.textContent = 'Сохранение...'; status.className = 'badge badge-warning';
+            try {
+                // Первое сохранение создаёт доску, дальше — обновляем ту же доску
+                const payload = {
+                    title: document.getElementById('board-title').value,
+                    canvasData: { image: canvas.toDataURL(), width: canvas.width, height: canvas.height },
+                    isPublic: false,
+                };
+                if (savedBoardId) {
+                    await API.put(`/whiteboards/${savedBoardId}`, payload);
+                } else {
+                    const res = await API.post('/whiteboards', payload);
+                    savedBoardId = res.whiteboard.id;
+                }
+                status.textContent = 'Сохранено ✓'; status.className = 'badge badge-success';
+            } catch { status.textContent = 'Ошибка'; status.className = 'badge badge-danger'; }
+        });
+
+        // ═══════ ЗАГРУЗКА ФАЙЛОВ (PPTX / DOCX / ИЗОБРАЖЕНИЯ) ═══════
+        let slides = [], currentSlide = 0, docHtml = '';
+
+        document.getElementById('btn-file').addEventListener('click', () => document.getElementById('file-input').click());
+
+        document.getElementById('file-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const ext = file.name.split('.').pop().toLowerCase();
+
+            // Картинки — сразу рисуем на холст
+            if (['png','jpg','jpeg','gif','webp'].includes(ext)) {
+                const img = new Image();
+                img.onload = () => { ctx.drawImage(img, 0, 0, Math.min(img.width, canvas.width), Math.min(img.height, canvas.height)); saveState(); };
+                img.src = URL.createObjectURL(file);
+                e.target.value = '';
+                return;
+            }
+
+            // Офисные документы — отправляем на сервер для конвертации
+            if (['pptx', 'docx', 'pdf'].includes(ext)) {
+                App.toast('Конвертация файла...', 'info');
+                const formData = new FormData();
+                formData.append('file', file);
+                try {
+                    const result = await API.request('/files/convert', { method: 'POST', body: formData });
+
+                    if (result.type === 'pptx') {
+                        slides = result.slides.map(s => s.url);
+                        currentSlide = 0;
+                        showSlideOverlay();
+                    } else if (result.type === 'docx') {
+                        docHtml = result.html;
+                        slides = [];
+                        showDocOverlay(docHtml);
+                    } else if (result.type === 'pdf') {
+                        // PDF открываем в новой вкладке
+                        window.open(result.url, '_blank');
+                    }
+                    App.toast('Файл загружен!', 'success');
+                } catch (err) {
+                    App.toast('Ошибка: ' + err.message, 'error');
+                }
+                e.target.value = '';
+            }
+        });
+
+        function showSlideOverlay() {
+            const overlay = document.getElementById('slide-overlay');
+            const container = document.getElementById('slide-container');
+            overlay.classList.add('active');
+            container.innerHTML = `<img src="${slides[currentSlide]}" alt="Слайд ${currentSlide+1}">`;
+            document.getElementById('slide-info').textContent = `${currentSlide+1} / ${slides.length}`;
+        }
+
+        function showDocOverlay(html) {
+            const overlay = document.getElementById('slide-overlay');
+            const container = document.getElementById('slide-container');
+            overlay.classList.add('active');
+            container.innerHTML = `<div class="docx-wrap">${html}</div>`;
+            document.getElementById('slide-info').textContent = 'Документ';
+            document.getElementById('slide-prev').style.display = 'none';
+            document.getElementById('slide-next').style.display = 'none';
+        }
+
+        document.getElementById('slide-prev').addEventListener('click', () => {
+            if (currentSlide > 0) { currentSlide--; showSlideOverlay(); }
+        });
+        document.getElementById('slide-next').addEventListener('click', () => {
+            if (currentSlide < slides.length - 1) { currentSlide++; showSlideOverlay(); }
+        });
+        document.getElementById('slide-close').addEventListener('click', () => {
+            document.getElementById('slide-overlay').classList.remove('active');
+            document.getElementById('slide-prev').style.display = '';
+            document.getElementById('slide-next').style.display = '';
+        });
+        document.getElementById('slide-draw').addEventListener('click', () => {
+            // Загружаем текущий слайд как фон холста
+            if (slides.length > 0) {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+                    const x = (canvas.width - img.width * scale) / 2;
+                    const y = (canvas.height - img.height * scale) / 2;
+                    ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+                    saveState();
+                };
+                img.src = slides[currentSlide];
+            }
+            document.getElementById('slide-overlay').classList.remove('active');
+            App.toast('Слайд загружен на доску — рисуйте поверх!', 'success');
+        });
+
+        // Горячие клавиши
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'z') { e.preventDefault(); document.getElementById('btn-undo').click(); }
+            if (e.ctrlKey && e.key === 'y') { e.preventDefault(); document.getElementById('btn-redo').click(); }
+            if (e.ctrlKey && e.key === 's') { e.preventDefault(); document.getElementById('btn-save').click(); }
+            if (e.key === 'ArrowLeft') { document.getElementById('slide-prev').click(); }
+            if (e.key === 'ArrowRight') { document.getElementById('slide-next').click(); }
+        });
+    });
+    </script>
+</body>
+</html>
+
+

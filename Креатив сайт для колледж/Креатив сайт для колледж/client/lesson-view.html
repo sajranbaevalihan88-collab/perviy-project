@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок — CreativeEdu</title>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <style>
+        .quiz-option.correct { background: rgba(16, 185, 129, 0.1) !important; border-color: var(--success-500) !important; }
+        .quiz-option.wrong { background: rgba(239, 68, 68, 0.1) !important; border-color: var(--danger-500) !important; }
+        .quiz-option.correct span { color: var(--success-500); font-weight: 500; }
+        .quiz-option.wrong span { color: var(--danger-500); }
+        .lesson-page{max-width:800px;margin:0 auto;padding:var(--space-8) var(--space-6) var(--space-16);}
+        .lesson-header{margin-bottom:var(--space-8);}
+        .lesson-meta{display:flex;align-items:center;gap:var(--space-4);margin-bottom:var(--space-4);flex-wrap:wrap;}
+        .lesson-title{font-size:var(--fs-4xl);font-weight:var(--fw-extrabold);margin-bottom:var(--space-4);line-height:var(--lh-tight);}
+        .lesson-author{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4);background:var(--bg-card);border-radius:var(--radius-xl);border:1px solid var(--border-primary);margin-bottom:var(--space-6);}
+        .lesson-author-info{display:flex;flex-direction:column;gap:2px;}
+        .lesson-author-name{font-weight:var(--fw-semibold);font-size:var(--fs-sm);}
+        .lesson-author-date{font-size:var(--fs-xs);color:var(--text-tertiary);}
+        .lesson-actions{display:flex;gap:var(--space-3);margin-bottom:var(--space-8);}
+        .lesson-action-btn{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);font-size:var(--fs-sm);color:var(--text-secondary);background:var(--bg-glass);border:1px solid var(--border-primary);cursor:pointer;transition:all .2s;}
+        .lesson-action-btn:hover{background:var(--bg-glass-heavy);color:var(--text-primary);}
+        .lesson-action-btn.liked{color:var(--danger-400);border-color:var(--danger-400);}
+        .lesson-action-btn.bookmarked{color:var(--warning-400);border-color:var(--warning-400);}
+        .lesson-body{margin-bottom:var(--space-12);}
+        .lesson-block{margin-bottom:var(--space-6);padding:var(--space-5);background:var(--bg-card);border:1px solid var(--border-primary);border-radius:var(--radius-xl);}
+        .lesson-block-text{line-height:var(--lh-relaxed);color:var(--text-secondary);}
+        .lesson-block-text p{margin-bottom:var(--space-3);}
+        .lesson-block-code{background:var(--bg-primary);border-radius:var(--radius-lg);padding:var(--space-4);overflow-x:auto;font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--primary-300);line-height:1.6;}
+        .lesson-block-image img{width:100%;border-radius:var(--radius-lg);}
+        .lesson-block-quiz{border-left:3px solid var(--primary-500);}
+        .lesson-block-quiz h4{margin-bottom:var(--space-3);}
+        .quiz-option{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);border-radius:var(--radius-md);cursor:pointer;transition:all .15s;margin-bottom:var(--space-2);}
+        .quiz-option:hover{background:var(--bg-glass-heavy);}
+        .quiz-option input{accent-color:var(--primary-500);}
+        .comments-section{border-top:1px solid var(--border-primary);padding-top:var(--space-8);}
+        .comments-section h3{margin-bottom:var(--space-6);}
+        .comment-form{display:flex;gap:var(--space-3);margin-bottom:var(--space-6);}
+        .comment-form textarea{flex:1;min-height:60px;background:var(--bg-input);border:1px solid var(--border-primary);border-radius:var(--radius-lg);padding:var(--space-3);color:var(--text-primary);resize:none;font-family:inherit;}
+        .comment-item{display:flex;gap:var(--space-3);padding:var(--space-4) 0;border-bottom:1px solid var(--border-light);}
+        .comment-body{flex:1;}
+        .comment-author{font-weight:var(--fw-semibold);font-size:var(--fs-sm);margin-bottom:var(--space-1);}
+        .comment-text{font-size:var(--fs-sm);color:var(--text-secondary);line-height:var(--lh-relaxed);}
+        .comment-date{font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:var(--space-2);}
+        .progress-bar-wrap{position:fixed;top:var(--navbar-height);left:0;right:0;height:3px;z-index:var(--z-sticky);}
+        .progress-bar-wrap .progress-bar{height:100%;width:0;transition:width .1s;}
+    </style>
+</head>
+<body>
+    <nav class="navbar"><div class="navbar-inner">
+        <a href="index.html" class="navbar-brand"><div class="logo">🎓</div><span>Creative<span class="text-gradient">Edu</span></span></a>
+        <div class="navbar-actions">
+            <button class="btn-icon btn-ghost" id="theme-toggle">☀️</button>
+            <a href="lessons.html" class="btn btn-ghost btn-sm">← Назад</a>
+        </div>
+    </div></nav>
+
+    <div class="progress-bar-wrap"><div class="progress-bar" id="reading-progress"></div></div>
+
+    <main class="main-content">
+        <div class="lesson-page">
+            <div class="lesson-header reveal" id="lesson-header">
+                <div class="skeleton" style="height:40px;width:60%;margin-bottom:16px;"></div>
+                <div class="skeleton" style="height:20px;width:40%;"></div>
+            </div>
+            <div class="lesson-body" id="lesson-body">
+                <div class="skeleton" style="height:200px;margin-bottom:16px;"></div>
+                <div class="skeleton" style="height:150px;"></div>
+            </div>
+            <div class="comments-section" id="comments-section"></div>
+        </div>
+    </main>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
+    <script>
+    function checkAnswer(label) {
+        const quiz = label.closest('.lesson-block-quiz');
+        const feedback = quiz.querySelector('.quiz-feedback');
+        const isCorrect = label.dataset.correct === 'true';
+        quiz.querySelectorAll('.quiz-option').forEach(o => {
+            o.style.background = '';
+            o.style.borderLeft = '';
+        });
+        if (isCorrect) {
+            label.style.background = 'rgba(34,197,94,0.15)';
+            label.style.borderLeft = '3px solid var(--success-400)';
+            feedback.innerHTML = '✅ Правильно!';
+            feedback.style.background = 'rgba(34,197,94,0.1)';
+            feedback.style.color = 'var(--success-400)';
+        } else {
+            label.style.background = 'rgba(239,68,68,0.15)';
+            label.style.borderLeft = '3px solid var(--danger-400)';
+            feedback.innerHTML = '❌ Неправильно. Попробуйте ещё раз!';
+            feedback.style.background = 'rgba(239,68,68,0.1)';
+            feedback.style.color = 'var(--danger-400)';
+        }
+        feedback.style.display = 'block';
+    }
+    document.addEventListener('DOMContentLoaded', async () => {
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+        if (!id) { window.location.href = '/lessons'; return; }
+
+        // Полоса прогресса чтения
+        window.addEventListener('scroll', () => {
+            const h = document.documentElement.scrollHeight - window.innerHeight;
+            const p = h > 0 ? (window.scrollY / h) * 100 : 0;
+            document.getElementById('reading-progress').style.width = p + '%';
+        });
+
+        try {
+            const data = await API.get(`/lessons/${id}`);
+            const l = data.lesson;
+            document.title = `${l.title} — CreativeEdu`;
+            // Русские названия уровней сложности
+            const difficultyNames = { beginner: 'Начальный', intermediate: 'Средний', advanced: 'Продвинутый' };
+
+            document.getElementById('lesson-header').innerHTML = `
+                <div class="lesson-meta">
+                    <span class="badge badge-primary">${l.subject_name || 'Общее'}</span>
+                    <span class="badge">${difficultyNames[l.difficulty] || l.difficulty || 'Начальный'}</span>
+                    <span style="font-size:var(--fs-xs);color:var(--text-tertiary);">👁 ${l.views_count} · ❤️ ${l.likes_count}</span>
+                </div>
+                <h1 class="lesson-title">${l.title}</h1>
+                <a href="/profile?id=${l.author_id}" class="lesson-author" style="text-decoration:none;display:inline-flex;">
+                    <div class="avatar">${(l.author_name||'A')[0].toUpperCase()}</div>
+                    <div class="lesson-author-info">
+                        <span class="lesson-author-name">${l.author_name||'Автор'}</span>
+                        <span class="lesson-author-date">${l.published_at ? new Date(l.published_at).toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'}) : ''}</span>
+                    </div>
+                </a>
+                <div class="lesson-actions">
+                    <button class="lesson-action-btn" id="btn-like">❤️ <span id="like-count">${l.likes_count}</span></button>
+                    <button class="lesson-action-btn" id="btn-bookmark">🔖 Сохранить</button>
+                    <button class="lesson-action-btn" onclick="navigator.share?.({title:'${l.title}',url:location.href}).catch(()=>{})">📤 Поделиться</button>
+                </div>
+            `;
+
+            // Отрисовка блоков
+            const blocks = data.blocks || [];
+            // Ссылку на видео превращаем в ссылку для встроенного плеера
+            const videoEmbed = (url) => {
+                if (!url) return '';
+                let m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
+                if (m) return 'https://www.youtube.com/embed/' + m[1];
+                m = url.match(/vimeo\.com\/(\d+)/i);
+                if (m) return 'https://player.vimeo.com/video/' + m[1];
+                return '';
+            };
+            document.getElementById('lesson-body').innerHTML = blocks.length > 0 ? blocks.map(b => {
+                const c = typeof b.content === 'string' ? JSON.parse(b.content) : b.content;
+                if (b.type === 'text' || b.type === 'markdown') return `<div class="lesson-block"><div class="lesson-block-text">${c.text||''}</div></div>`;
+                if (b.type === 'code') return `<div class="lesson-block"><pre class="lesson-block-code">${App.escapeHtml(c.text||'')}</pre></div>`;
+                if (b.type === 'image') return `<div class="lesson-block lesson-block-image"><img src="${App.escapeHtml(c.url||'')}" alt=""></div>`;
+                if (b.type === 'video') {
+                    const embed = videoEmbed(c.url||'');
+                    if (embed) return `<div class="lesson-block"><iframe src="${App.escapeHtml(embed)}" style="width:100%;aspect-ratio:16/9;border:none;border-radius:var(--radius-lg);" allowfullscreen loading="lazy"></iframe></div>`;
+                    return `<div class="lesson-block"><a href="${App.escapeHtml(c.url||'#')}" target="_blank" rel="noopener">🎬 Смотреть видео по ссылке</a></div>`;
+                }
+                if (b.type === 'quiz') {
+                    const options = c.options || (c.answers ? c.answers.split(',').map(a => ({ text: a.trim(), isCorrect: false })) : []);
+                    return `<div class="lesson-block lesson-block-quiz" data-quiz="${b.id}">
+                        <h4>❓ ${App.escapeHtml(c.question||'Вопрос')}</h4>
+                        ${options.map((opt, oi) => `
+                            <label class="quiz-option" data-correct="${opt.isCorrect}">
+                                <input type="radio" name="quiz-${b.id}">
+                                <span>${App.escapeHtml(opt.text)}</span>
+                            </label>
+                        `).join('')}
+                        <div class="quiz-feedback" style="display:none;margin-top:8px;padding:8px 12px;border-radius:8px;font-size:var(--fs-sm);"></div>
+                    </div>`;
+                }
+                return `<div class="lesson-block"><p>${JSON.stringify(c)}</p></div>`;
+            }).join('') : '<div style="text-align:center;padding:var(--space-8);color:var(--text-tertiary);">Этот урок пока пуст</div>';
+
+            // Комментарии
+            const comments = data.comments || [];
+            document.getElementById('comments-section').innerHTML = `
+                <h3>Комментарии (${comments.length})</h3>
+                ${App.isLoggedIn() ? `<div class="comment-form"><textarea id="comment-text" placeholder="Напишите комментарий..."></textarea><button class="btn btn-primary btn-sm" id="btn-comment">→</button></div>` : '<p style="margin-bottom:var(--space-6);color:var(--text-tertiary);font-size:var(--fs-sm);"><a href="login.html">Войдите</a> чтобы оставить комментарий</p>'}
+                <div id="comments-list">${comments.map(c => `
+                    <div class="comment-item"><div class="avatar avatar-sm">${(c.username||'U')[0].toUpperCase()}</div><div class="comment-body"><div class="comment-author">${c.username}</div><div class="comment-text">${c.content}</div><div class="comment-date">${new Date(c.created_at).toLocaleDateString('ru')}</div></div></div>
+                `).join('')}</div>
+            `;
+
+            // Лайк
+            document.getElementById('btn-like')?.addEventListener('click', async () => {
+                if (!App.isLoggedIn()) { window.location.href = 'login.html'; return; }
+                try {
+                    const r = await API.post(`/lessons/${id}/like`);
+                    const btn = document.getElementById('btn-like');
+                    btn.classList.toggle('liked', r.liked);
+                    document.getElementById('like-count').textContent = parseInt(document.getElementById('like-count').textContent) + (r.liked ? 1 : -1);
+                } catch(e) { App.toast(e.message, 'error'); }
+            });
+
+            // В закладки
+            document.getElementById('btn-bookmark')?.addEventListener('click', async () => {
+                if (!App.isLoggedIn()) { window.location.href = 'login.html'; return; }
+                try {
+                    const r = await API.post(`/lessons/${id}/bookmark`);
+                    document.getElementById('btn-bookmark').classList.toggle('bookmarked', r.bookmarked);
+                } catch(e) { App.toast(e.message, 'error'); }
+            });
+
+            // Комментарий
+            document.getElementById('btn-comment')?.addEventListener('click', async () => {
+                const text = document.getElementById('comment-text').value.trim();
+                if (!text) return;
+                try {
+                    await API.post(`/lessons/${id}/comment`, { content: text });
+                    document.getElementById('comment-text').value = '';
+                    App.toast('Комментарий добавлен', 'success');
+                    location.reload();
+                } catch(e) { App.toast(e.message, 'error'); }
+            });
+
+        } catch (err) {
+            document.getElementById('lesson-header').innerHTML = '<h1>Урок не найден</h1><p style="color:var(--text-tertiary)">Возможно, он был удалён или вы перешли по неверной ссылке</p>';
+            document.getElementById('lesson-body').innerHTML = '';
+        }
+
+        // Логика теста
+        document.querySelectorAll('.quiz-option').forEach(label => {
+            label.addEventListener('click', function(e) {
+                const parent = this.closest('.lesson-block-quiz');
+                if (parent.classList.contains('answered')) return;
+                parent.classList.add('answered');
+                
+                const isCorrect = this.dataset.correct === 'true';
+                this.classList.add(isCorrect ? 'correct' : 'wrong');
+                
+                if (!isCorrect) {
+                    const correctLabel = parent.querySelector('[data-correct="true"]');
+                    if (correctLabel) correctLabel.classList.add('correct');
+                }
+
+                parent.querySelectorAll('input[type="radio"]').forEach(inp => inp.disabled = true);
+                parent.querySelectorAll('.quiz-option').forEach(opt => opt.style.pointerEvents = 'none');
+                
+                const feedback = parent.querySelector('.quiz-feedback');
+                feedback.style.display = 'block';
+                if (isCorrect) {
+                    feedback.style.background = 'rgba(16, 185, 129, 0.1)';
+                    feedback.style.color = 'var(--success-500)';
+                    feedback.textContent = '🎉 Верно!';
+                } else {
+                    feedback.style.background = 'rgba(239, 68, 68, 0.1)';
+                    feedback.style.color = 'var(--danger-500)';
+                    feedback.textContent = '❌ Неверно.';
+                }
+            });
+        });
+    });
+    </script>
+</body>
+</html>
+
+

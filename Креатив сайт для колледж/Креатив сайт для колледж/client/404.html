@@ -1,0 +1,115 @@
+﻿<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Страница не найдена | CreativeEdu</title>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <style>
+        .error-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: var(--space-8);
+            position: relative;
+            overflow: hidden;
+        }
+        .error-code {
+            font-size: clamp(6rem, 15vw, 12rem);
+            font-weight: var(--fw-extrabold);
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, var(--primary-400), var(--accent-400), var(--secondary-400));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: var(--space-4);
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .error-title {
+            font-size: var(--fs-2xl);
+            font-weight: var(--fw-bold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-3);
+        }
+        .error-description {
+            font-size: var(--fs-lg);
+            color: var(--text-tertiary);
+            max-width: 500px;
+            margin-bottom: var(--space-8);
+            line-height: 1.6;
+        }
+        .error-actions {
+            display: flex;
+            gap: var(--space-4);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .error-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .error-orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary-500);
+            top: -100px;
+            right: -100px;
+        }
+        .error-orb-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-500);
+            bottom: -50px;
+            left: -50px;
+        }
+        .error-emoji {
+            font-size: 4rem;
+            margin-bottom: var(--space-4);
+            animation: shake 2s ease-in-out infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: rotate(0); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-page">
+        <div class="error-orb error-orb-1"></div>
+        <div class="error-orb error-orb-2"></div>
+        
+        <div class="error-emoji">🔍</div>
+        <div class="error-code">404</div>
+        <h1 class="error-title">Страница не найдена</h1>
+        <p class="error-description">
+            К сожалению, запрашиваемая страница не существует или была перемещена. 
+            Проверьте адрес или вернитесь на главную.
+        </p>
+        <div class="error-actions">
+            <a href="index.html" class="btn btn-primary btn-lg">🏠 На главную</a>
+            <a href="dashboard.html" class="btn btn-secondary btn-lg">📊 В кабинет</a>
+            <button class="btn btn-ghost btn-lg" onclick="history.back()">← Назад</button>
+        </div>
+    </div>
+
+    <script src="./js/app.js"></script>
+</body>
+</html>
+
+

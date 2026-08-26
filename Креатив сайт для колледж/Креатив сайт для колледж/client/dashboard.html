@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кабинет — CreativeEdu</title>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand"><div class="logo">🎓</div><span>Creative<span class="text-gradient">Edu</span></span></a>
+            <div class="navbar-links" id="nav-links">
+                <a href="dashboard.html" class="navbar-link active">Кабинет</a>
+                <a href="subjects.html" class="navbar-link">Предметы</a>
+                <a href="lessons.html" class="navbar-link">Уроки</a>
+                <a href="whiteboard.html" class="navbar-link">Доска</a>
+            </div>
+            <div class="navbar-actions">
+                <button class="btn-icon btn-ghost" id="theme-toggle">☀️</button>
+                <a href="#" class="btn btn-ghost btn-sm" id="btn-logout-main">Выйти</a>
+                <div class="dropdown" id="user-dropdown">
+                    <button class="btn-ghost flex gap-2" onclick="this.parentElement.classList.toggle('active')" style="align-items:center">
+                        <div class="avatar avatar-sm" id="user-avatar">U</div>
+                        <span id="user-name" style="font-size:var(--fs-sm)">User</span>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="profile.html" class="dropdown-item">👤 Профиль</a>
+                        <a href="/lesson-builder" class="dropdown-item">✏️ Создать урок</a>
+                        <a href="whiteboard.html" class="dropdown-item">🎨 Доска</a>
+                        <div style="border-top:1px solid var(--border-primary);margin:var(--space-2) 0;"></div>
+                        <a href="#" class="dropdown-item" id="btn-logout-dropdown">🚪 Выйти</a>
+                    </div>
+                </div>
+            </div>
+            <button class="navbar-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container" style="padding-top:var(--space-8);padding-bottom:var(--space-16);">
+            <!-- Приветствие -->
+            <div class="dash-welcome reveal">
+                <div>
+                    <h1 class="dash-greeting" id="greeting">Добро пожаловать!</h1>
+                    <p class="dash-subtitle">Вот ваша активность за последнее время</p>
+                </div>
+                <a href="/lesson-builder" class="btn btn-primary">✏️ Создать урок</a>
+            </div>
+
+            <!-- Статистика -->
+            <div class="grid grid-4 stagger" style="margin-bottom:var(--space-8);">
+                <div class="stat-card">
+                    <div class="stat-value text-gradient" id="stat-lessons">0</div>
+                    <div class="stat-label">Моих уроков</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color:var(--success-400)" id="stat-completed">0</div>
+                    <div class="stat-label">Использовано другими</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color:var(--accent-400)" id="stat-likes">0</div>
+                    <div class="stat-label">Лайков</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color:var(--warning-400)" id="stat-boards">0</div>
+                    <div class="stat-label">Досок</div>
+                </div>
+            </div>
+
+            <div class="dash-grid">
+                <!-- Последние уроки -->
+                <div class="dash-section reveal">
+                    <div class="dash-section-header">
+                        <h2>Мои уроки</h2>
+                        <a href="lessons.html" class="btn btn-ghost btn-sm">Все →</a>
+                    </div>
+                    <div class="dash-lessons" id="recent-lessons">
+                        <div class="skeleton" style="height:80px;"></div>
+                        <div class="skeleton" style="height:80px;"></div>
+                        <div class="skeleton" style="height:80px;"></div>
+                    </div>
+                </div>
+                
+                <div class="dash-section reveal" style="margin-top:var(--space-8)">
+                    <div class="dash-section-header">
+                        <h2>🔖 Сохраненные уроки</h2>
+                    </div>
+                    <div class="dash-lessons" id="saved-lessons">
+                        <div class="skeleton" style="height:80px;"></div>
+                    </div>
+                </div>
+
+                <!-- Быстрые действия и предметы -->
+                <div class="dash-sidebar-panel reveal">
+                    <div class="dash-section-header"><h3>Быстрые действия</h3></div>
+                    <div class="quick-actions">
+                        <a href="/lesson-builder" class="quick-action-item">
+                            <span>✏️</span> Создать урок
+                        </a>
+                        <a href="whiteboard.html" class="quick-action-item">
+                            <span>🎨</span> Открыть доску
+                        </a>
+                        <a href="subjects.html" class="quick-action-item">
+                            <span>📚</span> Предметы
+                        </a>
+                        <a href="profile.html" class="quick-action-item">
+                            <span>👤</span> Мой профиль
+                        </a>
+                    </div>
+
+                    <div class="dash-section-header" style="margin-top:var(--space-6)"><h3>Предметы</h3></div>
+                    <div class="dash-subjects" id="dash-subjects"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!App.isLoggedIn()) { window.location.href = 'login.html'; return; }
+            const user = App.getUser();
+            if (user) {
+                document.getElementById('greeting').textContent = `Привет, ${user.firstName || user.username}! 👋`;
+                document.getElementById('user-name').textContent = user.username;
+                document.getElementById('user-avatar').textContent = (user.firstName || user.username)[0].toUpperCase();
+            }
+
+            // Загружаем данные
+            try {
+                const [lessonsData, subjectsData, savedData] = await Promise.all([
+                    API.get('/lessons/my').catch(() => ({ lessons: [] })),
+                    API.get('/subjects').catch(() => ({ subjects: [] })),
+                    API.get('/lessons/bookmarks/my').catch(() => ({ lessons: [] }))
+                ]);
+
+                document.getElementById('stat-lessons').textContent = lessonsData.lessons?.length || 0;
+                
+                const totalLikes = lessonsData.lessons?.reduce((sum, l) => sum + (l.likes_count || 0), 0) || 0;
+                document.getElementById('stat-likes').textContent = totalLikes;
+                
+                const totalViews = lessonsData.lessons?.reduce((sum, l) => sum + (l.views_count || 0), 0) || 0;
+                document.getElementById('stat-completed').textContent = totalViews;
+
+                const container = document.getElementById('recent-lessons');
+                if (lessonsData.lessons?.length > 0) {
+                    container.innerHTML = lessonsData.lessons.slice(0, 5).map(l => `
+                        <div class="lesson-item" data-action="view" data-id="${App.escapeHtml(l.id)}" style="cursor: pointer;">
+                            <div class="lesson-item-info">
+                                <span class="lesson-item-title">${App.escapeHtml(l.title)}</span>
+                                <span class="lesson-item-meta">${l.status === 'published' ? '✅ Опубликован' : '📝 Черновик'} · ${App.escapeHtml(new Date(l.created_at).toLocaleDateString('ru'))}</span>
+                                <div class="lesson-item-actions" style="margin-top: 8px;">
+                                    <button class="btn btn-sm btn-secondary" data-action="edit" data-id="${App.escapeHtml(l.id)}" style="font-size: 12px; padding: 4px 8px; margin-right: 8px;">✏️ Редактировать</button>
+                                    <button class="btn btn-sm" data-action="delete" data-id="${App.escapeHtml(l.id)}" style="font-size: 12px; padding: 4px 8px; background: rgba(239, 68, 68, 0.1); color: var(--danger-500); border: 1px solid var(--danger-500);">🗑 Удалить</button>
+                                </div>
+                            </div>
+                            <span class="badge badge-${l.status === 'published' ? 'success' : 'warning'}">${l.status === 'published' ? 'Опубликован' : 'Черновик'}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div style="text-align:center;padding:var(--space-8);color:var(--text-tertiary)"><p>У вас пока нет уроков</p><a href="/lesson-builder" class="btn btn-primary" style="margin-top:var(--space-4)">Создать первый урок</a></div>';
+                }
+
+                const savedContainer = document.getElementById('saved-lessons');
+                if (savedData.lessons?.length > 0) {
+                    savedContainer.innerHTML = savedData.lessons.slice(0, 5).map(l => `
+                        <div class="lesson-item" data-action="view" data-id="${App.escapeHtml(l.id)}" style="cursor: pointer;">
+                            <div class="lesson-item-info">
+                                <span class="lesson-item-title">${App.escapeHtml(l.title)}</span>
+                                <span class="lesson-item-meta">Автор: ${App.escapeHtml(l.author_name||'')}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    savedContainer.innerHTML = '<div style="text-align:center;padding:var(--space-8);color:var(--text-tertiary)"><p>Нет сохраненных уроков. Нажмите 🔖 в любом уроке.</p></div>';
+                }
+
+                const subjectsContainer = document.getElementById('dash-subjects');
+                const subjects = subjectsData.subjects || [];
+                subjectsContainer.innerHTML = subjects.slice(0, 8).map(s => `
+                    <a href="/subjects?id=${App.escapeHtml(s.slug)}" class="dash-subject-item" style="--c:${App.escapeHtml(s.color)}">
+                        <span>${App.escapeHtml(s.icon)}</span> ${App.escapeHtml(s.name)}
+                    </a>
+                `).join('');
+                
+                // Навешиваем обработчики событий
+                document.querySelectorAll('.lesson-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        const target = e.target;
+                        const actionBtn = target.closest('[data-action]');
+                        if (actionBtn && actionBtn.tagName === 'BUTTON') {
+                            e.stopPropagation();
+                            const id = actionBtn.dataset.id;
+                            if (actionBtn.dataset.action === 'edit') {
+                                window.location.href = '/lesson-builder?id=' + id;
+                            } else if (actionBtn.dataset.action === 'delete') {
+                                window.deleteLesson(id);
+                            }
+                            return;
+                        }
+                        window.location.href = '/lesson-view?id=' + item.dataset.id;
+                    });
+                });
+            } catch (err) { console.error(err); }
+        });
+
+        document.getElementById('btn-logout-main')?.addEventListener('click', (e) => { e.preventDefault(); App.logout(); });
+        document.getElementById('btn-logout-dropdown')?.addEventListener('click', (e) => { e.preventDefault(); App.logout(); });
+
+
+        window.deleteLesson = async (id) => {
+            if (!confirm('Вы уверены, что хотите удалить этот урок?')) return;
+            try {
+                await API.delete(`/lessons/${id}`);
+                App.toast('Урок удалён', 'success');
+                setTimeout(() => location.reload(), 1000);
+            } catch (err) { App.toast(err.message, 'error'); }
+        };
+    </script>
+</body>
+</html>
+
+

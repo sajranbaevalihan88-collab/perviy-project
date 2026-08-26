@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход — CreativeEdu</title>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <link rel="stylesheet" href="./css/auth.css">
+</head>
+<body>
+    <div id="three-bg" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;"></div>
+
+    <div class="auth-page">
+        <div style="position:absolute; top:var(--space-4); left:var(--space-4); z-index:10;">
+            <a href="index.html" class="btn btn-ghost btn-sm">← Назад</a>
+        </div>
+
+        <a href="index.html" class="auth-logo">🎓 Creative<span class="text-gradient">Edu</span></a>
+
+        <div class="auth-card card-glass reveal">
+            <h1 class="auth-title">Добро пожаловать</h1>
+            <p class="auth-subtitle">Войдите в свой аккаунт</p>
+
+            <form id="login-form" class="auth-form">
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" class="input" placeholder="your@email.com" required autocomplete="email">
+                </div>
+                <div class="input-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" class="input" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+                <div class="auth-options">
+                    <label class="auth-remember">
+                        <input type="checkbox" id="remember"> Запомнить меня
+                    </label>
+                    <a href="#" class="auth-forgot" id="forgot-link">Забыли пароль?</a>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg auth-submit" id="login-btn">
+                    <span>Войти</span>
+                </button>
+            </form>
+
+            <div class="auth-divider"><span>или</span></div>
+
+            <p class="auth-switch">
+                Нет аккаунта? <a href="register.html">Зарегистрируйтесь</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Модальное окно восстановления пароля -->
+    <div class="modal-overlay" id="forgot-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Восстановление пароля</h3>
+                <button class="btn-icon btn-ghost" onclick="App.closeModal('forgot-modal')">✕</button>
+            </div>
+            <form id="forgot-form">
+                <div class="input-group" style="margin-bottom:var(--space-6)">
+                    <label for="forgot-email">Email</label>
+                    <input type="email" id="forgot-email" class="input" placeholder="your@email.com" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Отправить ссылку</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
+    <script src="./js/three-bg.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            new ThreeBackground('three-bg');
+            if (App.isLoggedIn()) window.location.href = 'dashboard.html';
+
+            document.getElementById('login-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('login-btn');
+                btn.innerHTML = '<span class="loader" style="width:20px;height:20px;border-width:2px;"></span>';
+                btn.disabled = true;
+                try {
+                    const data = await API.post('/auth/login', {
+                        email: document.getElementById('email').value,
+                        password: document.getElementById('password').value,
+                        rememberMe: document.getElementById('remember').checked,
+                    });
+                    API.setToken(data.accessToken);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    App.toast('Вход выполнен!', 'success');
+                    setTimeout(() => window.location.href = 'dashboard.html', 500);
+                } catch (err) {
+                    App.toast(err.message, 'error');
+                    btn.innerHTML = '<span>Войти</span>';
+                    btn.disabled = false;
+                }
+            });
+
+            document.getElementById('forgot-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                App.openModal('forgot-modal');
+            });
+
+            document.getElementById('forgot-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await API.post('/auth/forgot-password', { email: document.getElementById('forgot-email').value });
+                    App.toast('Если аккаунт существует, ссылка отправлена на email', 'success');
+                    App.closeModal('forgot-modal');
+                } catch (err) { App.toast(err.message, 'error'); }
+            });
+        });
+    </script>
+</body>
+</html>
+
+

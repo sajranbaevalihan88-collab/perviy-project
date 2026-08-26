@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль — CreativeEdu</title>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <style>
+        .profile-page{max-width:900px;margin:0 auto;padding:var(--space-8) var(--space-6) var(--space-16);}
+        .profile-card{background:var(--bg-card);border:1px solid var(--border-primary);border-radius:var(--radius-2xl);padding:var(--space-8);display:flex;gap:var(--space-8);margin-bottom:var(--space-8);align-items:center;flex-wrap:wrap;}
+        .profile-avatar-wrap{position:relative;}
+        .profile-avatar{width:120px;height:120px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-size:3rem;color:white;overflow:hidden;}
+        .profile-avatar img{width:100%;height:100%;object-fit:cover;}
+        .profile-avatar-edit{position:absolute;bottom:0;right:0;width:36px;height:36px;border-radius:50%;background:var(--primary-500);display:flex;align-items:center;justify-content:center;cursor:pointer;border:3px solid var(--bg-card);}
+        .profile-info{flex:1;min-width:200px;}
+        .profile-name{font-size:var(--fs-2xl);font-weight:var(--fw-bold);margin-bottom:var(--space-1);}
+        .profile-role{font-size:var(--fs-sm);color:var(--primary-400);margin-bottom:var(--space-3);}
+        .profile-bio{font-size:var(--fs-sm);color:var(--text-tertiary);margin-bottom:var(--space-4);}
+        .profile-stats-row{display:flex;gap:var(--space-6);}
+        .profile-stat span:first-child{font-weight:var(--fw-bold);color:var(--text-primary);}
+        .profile-stat span:last-child{font-size:var(--fs-sm);color:var(--text-tertiary);margin-left:var(--space-1);}
+        .settings-section{background:var(--bg-card);border:1px solid var(--border-primary);border-radius:var(--radius-xl);padding:var(--space-6);margin-bottom:var(--space-6);}
+        .settings-section h3{margin-bottom:var(--space-5);font-size:var(--fs-lg);}
+        .settings-form{display:flex;flex-direction:column;gap:var(--space-4);}
+        .settings-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);}
+        @media(max-width:640px){.settings-row{grid-template-columns:1fr;}.profile-card{flex-direction:column;text-align:center;}.profile-stats-row{justify-content:center;}}
+    </style>
+</head>
+<body>
+    <nav class="navbar"><div class="navbar-inner">
+        <a href="index.html" class="navbar-brand"><div class="logo">🎓</div><span>Creative<span class="text-gradient">Edu</span></span></a>
+        <div class="navbar-links" id="nav-links">
+            <a href="dashboard.html" class="navbar-link">Кабинет</a>
+            <a href="subjects.html" class="navbar-link">Предметы</a>
+            <a href="lessons.html" class="navbar-link">Уроки</a>
+        </div>
+        <div class="navbar-actions">
+            <button class="btn-icon btn-ghost" id="theme-toggle">☀️</button>
+            <button class="btn btn-ghost btn-sm" onclick="App.logout()">Выйти</button>
+        </div>
+        <button class="navbar-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+    </div></nav>
+
+    <main class="main-content">
+        <div class="profile-page">
+            <div class="profile-card reveal" id="profile-card">
+                <div class="skeleton" style="width:120px;height:120px;border-radius:50%;"></div>
+                <div style="flex:1;"><div class="skeleton" style="height:30px;width:200px;margin-bottom:12px;"></div><div class="skeleton" style="height:16px;width:150px;"></div></div>
+            </div>
+
+            <div class="settings-section reveal">
+                <h3>Редактировать профиль</h3>
+                <form class="settings-form" id="profile-form">
+                    <div class="settings-row">
+                        <div class="input-group"><label>Имя</label><input type="text" class="input" id="edit-firstName"></div>
+                        <div class="input-group"><label>Фамилия</label><input type="text" class="input" id="edit-lastName"></div>
+                    </div>
+                    <div class="input-group"><label>О себе</label><textarea class="input" id="edit-bio" rows="3" style="resize:vertical;"></textarea></div>
+                    <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Сохранить</button>
+                </form>
+            </div>
+
+            <div class="settings-section reveal">
+                <h3>Сменить пароль</h3>
+                <form class="settings-form" id="password-form">
+                    <div class="input-group"><label>Текущий пароль</label><input type="password" class="input" id="current-pwd" required></div>
+                    <div class="input-group"><label>Новый пароль</label><input type="password" class="input" id="new-pwd" required minlength="8"></div>
+                    <button type="submit" class="btn btn-secondary" style="align-self:flex-start;">Сменить пароль</button>
+                </form>
+            </div>
+
+            <div class="settings-section reveal">
+                <h3>Активные сессии</h3>
+                <div id="sessions-list"><div class="skeleton" style="height:50px;"></div></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        if (!App.isLoggedIn()) { window.location.href = 'login.html'; return; }
+
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            const publicId = urlParams.get('id');
+            const data = await API.get(publicId ? `/users/profile/${publicId}` : '/users/profile');
+            const u = data.user;
+            document.getElementById('profile-card').innerHTML = `
+                <div class="profile-avatar-wrap">
+                    <div class="profile-avatar" id="avatar-display">${u.avatar_url ? `<img src="${u.avatar_url}">` : (u.first_name||u.username)[0].toUpperCase()}</div>
+                    <label class="profile-avatar-edit" title="Сменить аватар"><input type="file" accept="image/*" id="avatar-input" style="display:none;">📷</label>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-name">${u.first_name||''} ${u.last_name||''}</div>
+                    <div class="profile-role">@${u.username} · ${{student:'Студент',teacher:'Преподаватель',admin:'Администратор',superadmin:'Суперадминистратор'}[u.role]||u.role}</div>
+                    <div class="profile-bio">${u.bio||'Нет описания'}</div>
+                    <div class="profile-stats-row">
+                        <div class="profile-stat"><span>${u.lessons_count||0}</span><span>уроков</span></div>
+                        <div class="profile-stat"><span>${u.likes_received||u.likes_given||0}</span><span>лайков</span></div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('edit-firstName').value = u.first_name||'';
+            document.getElementById('edit-lastName').value = u.last_name||'';
+            document.getElementById('edit-bio').value = u.bio||'';
+
+            if (publicId) {
+                document.querySelectorAll('.settings-section').forEach(el => el.style.display = 'none');
+                document.querySelector('.profile-avatar-edit').style.display = 'none';
+                return;
+            }
+
+            // Загрузка аватара
+            document.getElementById('avatar-input')?.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const fd = new FormData();
+                fd.append('avatar', file);
+                try {
+                    const r = await API.upload('/users/avatar', fd);
+                    App.toast('Аватар обновлён', 'success');
+                    location.reload();
+                } catch(err) { App.toast(err.message, 'error'); }
+            });
+        } catch(e) { console.error(e); }
+
+        // Форма профиля
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await API.put('/users/profile', {
+                    firstName: document.getElementById('edit-firstName').value,
+                    lastName: document.getElementById('edit-lastName').value,
+                    bio: document.getElementById('edit-bio').value,
+                });
+                App.toast('Профиль обновлён', 'success');
+            } catch(err) { App.toast(err.message, 'error'); }
+        });
+
+        // Форма смены пароля
+        document.getElementById('password-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await API.put('/users/password', {
+                    currentPassword: document.getElementById('current-pwd').value,
+                    newPassword: document.getElementById('new-pwd').value,
+                });
+                App.toast('Пароль изменён', 'success');
+                document.getElementById('password-form').reset();
+            } catch(err) { App.toast(err.message, 'error'); }
+        });
+
+        // Сессии
+        try {
+            const s = await API.get('/users/sessions');
+            document.getElementById('sessions-list').innerHTML = (s.sessions||[]).map(sess => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:var(--space-3);background:var(--bg-glass);border-radius:var(--radius-md);margin-bottom:var(--space-2);">
+                    <div><div style="font-size:var(--fs-sm);color:var(--text-primary);">${(sess.user_agent||'Неизвестное устройство').substring(0,50)}</div><div style="font-size:var(--fs-xs);color:var(--text-tertiary);">IP: ${sess.ip_address||'?'} · ${new Date(sess.created_at).toLocaleDateString('ru')}</div></div>
+                    <button class="btn btn-ghost btn-sm" onclick="revokeSession('${sess.id}')">Завершить</button>
+                </div>
+            `).join('') || '<p style="color:var(--text-tertiary);font-size:var(--fs-sm);">Нет активных сессий</p>';
+        } catch {}
+    });
+
+    async function revokeSession(id) {
+        try { await API.delete(`/users/sessions/${id}`); App.toast('Сессия завершена', 'success'); location.reload(); }
+        catch(e) { App.toast(e.message, 'error'); }
+    }
+    </script>
+</body>
+</html>
+
+

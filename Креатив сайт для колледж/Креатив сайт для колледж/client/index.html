@@ -1,0 +1,266 @@
+﻿<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CreativeEdu — инновационная образовательная платформа нового поколения для колледжа IT и бизнеса">
+    <title>CreativeEdu — Образовательная платформа нового поколения</title>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <link rel="stylesheet" href="./css/landing.css">
+</head>
+<body>
+    <!-- 3D-фон на Three.js -->
+    <div id="three-bg" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;"></div>
+
+    <!-- Шапка сайта -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand">
+                <div class="logo">🎓</div>
+                <span>Creative<span class="text-gradient">Edu</span></span>
+            </a>
+            <div class="navbar-links" id="nav-links">
+                <a href="index.html" class="navbar-link active">Главная</a>
+                <a href="subjects.html" class="navbar-link">Предметы</a>
+                <a href="lessons.html" class="navbar-link">Уроки</a>
+                <a href="whiteboard.html" class="navbar-link">Доска</a>
+            </div>
+            <div class="navbar-actions">
+                <div class="dropdown">
+                    <button class="btn-icon btn-ghost" onclick="this.parentElement.classList.toggle('active')" aria-label="Language">🌐</button>
+                    <div class="dropdown-menu" style="right:0; left:auto; min-width:140px;">
+                        <a href="#" class="dropdown-item" onclick="App.toast('Кыргыз тили тандалды', 'success')">🇰🇬 Кыргызча</a>
+                        <a href="#" class="dropdown-item" onclick="App.toast('Выбран русский язык', 'success')">🇷🇺 Русский</a>
+                        <a href="#" class="dropdown-item" onclick="App.toast('English language selected', 'success')">🇬🇧 English</a>
+                    </div>
+                </div>
+                <button class="btn-icon btn-ghost" id="theme-toggle" aria-label="Toggle theme">☀️</button>
+                <a href="login.html" class="btn btn-ghost" id="nav-login">Войти</a>
+                <a href="register.html" class="btn btn-primary" id="nav-register">Начать</a>
+            </div>
+            <button class="navbar-toggle" id="nav-toggle" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- ═══ ГЛАВНЫЙ ЭКРАН ═══ -->
+        <section class="hero" id="hero">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+            <div class="container hero-container">
+                <div class="hero-content reveal">
+                    <div class="hero-badge badge badge-primary gradient-animated">
+                        <span>🚀</span> Платформа нового поколения
+                    </div>
+                    <h1 class="hero-title">
+                        Образование<br>
+                        <span class="text-gradient">будущего</span> начинается здесь
+                    </h1>
+                    <p class="hero-description">
+                        Инновационная образовательная экосистема для колледжа IT и бизнеса. 
+                        Интерактивные уроки, совместная работа в реальном времени, 
+                        креативные инструменты нового поколения.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="register.html" class="btn btn-primary btn-lg">
+                            Начать обучение <span>→</span>
+                        </a>
+                        <a href="#features" class="btn btn-secondary btn-lg">
+                            Узнать больше
+                        </a>
+                    </div>
+                    <div class="hero-stats stagger">
+                        <div class="hero-stat">
+                            <span class="hero-stat-value" data-count="15">0</span>
+                            <span class="hero-stat-label">Предметов</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="hero-stat-value" data-count="500">0</span>
+                            <span class="hero-stat-label">Уроков</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="hero-stat-value" data-count="1200">0</span>
+                            <span class="hero-stat-label">Студентов</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="hero-stat-value" data-count="50">0</span>
+                            <span class="hero-stat-label">Преподавателей</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ ВОЗМОЖНОСТИ ═══ -->
+        <section class="section" id="features">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2 class="section-title">Почему <span class="text-gradient">CreativeEdu</span>?</h2>
+                    <p class="section-subtitle">Мощные инструменты для современного образования</p>
+                </div>
+                <div class="grid grid-3 stagger">
+                    <div class="card feature-card">
+                        <div class="feature-icon">📚</div>
+                        <h3>Интерактивные уроки</h3>
+                        <p>Создавайте и проходите уроки с текстом, видео, кодом, тестами и интерактивными блоками</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="feature-icon">🎨</div>
+                        <h3>Совместная доска</h3>
+                        <p>Рисуйте, объясняйте и сотрудничайте в реальном времени на интерактивной доске</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="feature-icon">🧪</div>
+                        <h3>Тесты и оценки</h3>
+                        <p>Автоматическая проверка знаний с мгновенной обратной связью и аналитикой</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3>Realtime совместная работа</h3>
+                        <p>WebSocket-технология для мгновенной синхронизации действий между пользователями</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3>Надёжная безопасность</h3>
+                        <p>JWT авторизация, шифрование, защита от атак и контроль доступа на уровне ролей</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>Аналитика и прогресс</h3>
+                        <p>Отслеживайте свой прогресс, статистику и достижения в реальном времени</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ ПРЕДМЕТЫ ═══ -->
+        <section class="section section-subjects" id="subjects-preview">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2 class="section-title">Наши <span class="text-gradient">предметы</span></h2>
+                    <p class="section-subtitle">15 академических дисциплин с интерактивными материалами</p>
+                </div>
+                <div class="subjects-grid stagger" id="subjects-grid"></div>
+                <div class="text-center" style="margin-top:var(--space-8)">
+                    <a href="subjects.html" class="btn btn-secondary btn-lg">Все предметы →</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ ПРИЗЫВ К ДЕЙСТВИЮ ═══ -->
+        <section class="section cta-section">
+            <div class="container">
+                <div class="cta-card card-glass reveal">
+                    <div class="orb orb-1" style="width:200px;height:200px;top:-50px;right:-50px;"></div>
+                    <h2>Готовы начать?</h2>
+                    <p>Присоединяйтесь к платформе нового поколения уже сегодня</p>
+                    <a href="register.html" class="btn btn-primary btn-lg">Создать аккаунт бесплатно</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Подвал -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">🎓 Creative<span class="text-gradient">Edu</span></div>
+                    <p class="footer-desc">Инновационная образовательная платформа для колледжа IT и бизнеса. Образование нового поколения.</p>
+                </div>
+                <div>
+                    <div class="footer-heading">Платформа</div>
+                    <div class="footer-links">
+                        <a href="subjects.html" class="footer-link">Предметы</a>
+                        <a href="lessons.html" class="footer-link">Уроки</a>
+                        <a href="whiteboard.html" class="footer-link">Доска</a>
+                    </div>
+                </div>
+                <div>
+                    <div class="footer-heading">Аккаунт</div>
+                    <div class="footer-links">
+                        <a href="login.html" class="footer-link">Войти</a>
+                        <a href="register.html" class="footer-link">Регистрация</a>
+                        <a href="dashboard.html" class="footer-link">Кабинет</a>
+                    </div>
+                </div>
+                <div>
+                    <div class="footer-heading">Информация</div>
+                    <div class="footer-links">
+                        <a href="#" class="footer-link">О платформе</a>
+                        <a href="#" class="footer-link">Контакты</a>
+                        <a href="#" class="footer-link">Поддержка</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 CreativeEdu. Все права защищены.</span>
+                <span>Колледж IT и бизнеса</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
+    <script src="./js/three-bg.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            new ThreeBackground('three-bg');
+            
+            // Анимация счётчиков при прокрутке
+            const statsObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) { App.animateCounters(); statsObserver.unobserve(entry.target); }
+                });
+            }, { threshold: 0.5 });
+            const statsSection = document.querySelector('.hero-stats');
+            if (statsSection) statsObserver.observe(statsSection);
+
+            // Загрузка превью предметов
+            const subjects = [
+                { name: 'ВВС', icon: '🎯', color: '#6366f1', slug: 'vvs' },
+                { name: 'Алгебра', icon: '📐', color: '#8b5cf6', slug: 'algebra' },
+                { name: 'Геометрия', icon: '📏', color: '#a855f7', slug: 'geometry' },
+                { name: 'Физика', icon: '⚡', color: '#ec4899', slug: 'physics' },
+                { name: 'Русский язык', icon: '📝', color: '#f43f5e', slug: 'russian-lang' },
+                { name: 'Русская литература', icon: '📚', color: '#ef4444', slug: 'russian-lit' },
+                { name: 'Мировая литература', icon: '🌍', color: '#f97316', slug: 'world-lit' },
+                { name: 'НВП', icon: '🎖️', color: '#f59e0b', slug: 'nvp' },
+                { name: 'Химия', icon: '🧪', color: '#eab308', slug: 'chemistry' },
+                { name: 'География', icon: '🗺️', color: '#22c55e', slug: 'geography' },
+                { name: 'Биология', icon: '🧬', color: '#10b981', slug: 'biology' },
+                { name: 'Кыргызский язык', icon: '🏔️', color: '#14b8a6', slug: 'kyrgyz-lang' },
+                { name: 'Английский язык', icon: '🌐', color: '#3b82f6', slug: 'english' },
+            ];
+            const grid = document.getElementById('subjects-grid');
+            if (grid) {
+                grid.innerHTML = subjects.map(s => `
+                    <a href="/subjects?id=${s.slug}" class="subject-card" style="--subject-color:${s.color}">
+                        <div class="subject-icon">${s.icon}</div>
+                        <div class="subject-name">${s.name}</div>
+                    </a>
+                `).join('');
+            }
+
+            // Меняем шапку для авторизованных пользователей
+            if (App.isLoggedIn()) {
+                const user = App.getUser();
+                document.getElementById('nav-login').textContent = 'Кабинет';
+                document.getElementById('nav-login').href = '/dashboard';
+                document.getElementById('nav-register').textContent = user ? user.username : 'Профиль';
+                document.getElementById('nav-register').href = '/dashboard';
+            }
+        });
+    </script>
+</body>
+</html>
+
+

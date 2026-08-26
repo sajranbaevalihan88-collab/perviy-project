@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель — CreativeEdu</title>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <style>
+        .admin-layout{display:flex;min-height:100vh;padding-top:var(--navbar-height);}
+        .admin-sidebar{width:240px;background:var(--bg-secondary);border-right:1px solid var(--border-primary);padding:var(--space-6) var(--space-3);position:fixed;top:var(--navbar-height);bottom:0;overflow-y:auto;}
+        .admin-sidebar-item{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);color:var(--text-secondary);font-size:var(--fs-sm);cursor:pointer;transition:all .2s;margin-bottom:2px;}
+        .admin-sidebar-item:hover{background:var(--bg-glass-heavy);color:var(--text-primary);}
+        .admin-sidebar-item.active{background:rgba(99,102,241,.1);color:var(--primary-400);}
+        .admin-main{margin-left:240px;flex:1;padding:var(--space-6);}
+        .admin-header{margin-bottom:var(--space-6);}
+        .admin-header h1{font-size:var(--fs-2xl);margin-bottom:var(--space-2);}
+        .admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4);margin-bottom:var(--space-6);}
+        .admin-stat{padding:var(--space-5);background:var(--bg-card);border:1px solid var(--border-primary);border-radius:var(--radius-xl);}
+        .admin-stat-value{font-size:var(--fs-2xl);font-weight:var(--fw-extrabold);font-family:'Outfit',sans-serif;}
+        .admin-stat-label{font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:var(--space-1);}
+        .admin-table-card{background:var(--bg-card);border:1px solid var(--border-primary);border-radius:var(--radius-xl);overflow:hidden;margin-bottom:var(--space-6);}
+        .admin-table-header{display:flex;justify-content:space-between;align-items:center;padding:var(--space-5) var(--space-6);}
+        .admin-table{width:100%;border-collapse:collapse;}
+        .admin-table th{text-align:left;padding:var(--space-3) var(--space-4);font-size:var(--fs-xs);font-weight:var(--fw-semibold);color:var(--text-tertiary);text-transform:uppercase;border-bottom:1px solid var(--border-primary);letter-spacing:.05em;}
+        .admin-table td{padding:var(--space-3) var(--space-4);font-size:var(--fs-sm);color:var(--text-secondary);border-bottom:1px solid var(--border-light);}
+        .admin-table tr:hover td{background:var(--bg-glass);}
+        .panel{display:none;}
+        .panel.active{display:block;}
+        .activity-item{display:flex;gap:var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--border-light);}
+        .activity-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+        .activity-text{font-size:var(--fs-sm);color:var(--text-secondary);}
+        .activity-time{font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:2px;}
+        @media(max-width:1024px){.admin-sidebar{display:none;}.admin-main{margin-left:0;}}
+        @media(max-width:768px){.admin-stats{grid-template-columns:repeat(2,1fr);}}
+    </style>
+</head>
+<body>
+    <nav class="navbar"><div class="navbar-inner">
+        <a href="index.html" class="navbar-brand"><div class="logo">🎓</div><span>Creative<span class="text-gradient">Edu</span></span></a>
+        <div class="navbar-actions">
+            <button class="btn-icon btn-ghost" id="theme-toggle">☀️</button>
+            <a href="dashboard.html" class="btn btn-ghost btn-sm">← Кабинет</a>
+            <button class="btn btn-ghost btn-sm" onclick="App.logout()">Выйти</button>
+        </div>
+    </div></nav>
+
+    <div class="admin-layout">
+        <div class="admin-sidebar">
+            <div class="admin-sidebar-item active" data-panel="dashboard">📊 Обзор</div>
+            <div class="admin-sidebar-item" data-panel="users">👥 Пользователи</div>
+            <div class="admin-sidebar-item" data-panel="analytics">📈 Аналитика</div>
+            <div class="admin-sidebar-item" data-panel="security">🔒 Безопасность</div>
+        </div>
+
+        <div class="admin-main">
+            <!-- Панель обзора -->
+            <div class="panel active" id="panel-dashboard">
+                <div class="admin-header reveal"><h1>📊 Обзор</h1><p style="color:var(--text-tertiary);">Статистика платформы</p></div>
+                <div class="admin-stats stagger">
+                    <div class="admin-stat"><div class="admin-stat-value text-gradient" id="s-users">—</div><div class="admin-stat-label">Пользователей</div></div>
+                    <div class="admin-stat"><div class="admin-stat-value" style="color:var(--success-400)" id="s-lessons">—</div><div class="admin-stat-label">Уроков</div></div>
+                    <div class="admin-stat"><div class="admin-stat-value" style="color:var(--accent-400)" id="s-published">—</div><div class="admin-stat-label">Опубликовано</div></div>
+                    <div class="admin-stat"><div class="admin-stat-value" style="color:var(--warning-400)" id="s-sessions">—</div><div class="admin-stat-label">Активных сессий</div></div>
+                </div>
+                <div class="admin-table-card reveal">
+                    <div class="admin-table-header"><h3>Последняя активность</h3></div>
+                    <div id="activity-list" style="padding:0 var(--space-6) var(--space-4);"></div>
+                </div>
+            </div>
+
+            <!-- Панель пользователей -->
+            <div class="panel" id="panel-users">
+                <div class="admin-header"><h1>👥 Пользователи</h1></div>
+                <div class="admin-table-card">
+                    <div class="admin-table-header">
+                        <input type="text" class="input" id="user-search" placeholder="🔍 Поиск..." style="max-width:300px;">
+                    </div>
+                    <table class="admin-table">
+                        <thead><tr><th>Пользователь</th><th>Email</th><th>Роль</th><th>Статус</th><th>Дата</th><th>Действия</th></tr></thead>
+                        <tbody id="users-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Панель аналитики -->
+            <div class="panel" id="panel-analytics">
+                <div class="admin-header"><h1>📈 Аналитика</h1></div>
+                <div class="admin-table-card" style="padding:var(--space-6);">
+                    <h3 style="margin-bottom:var(--space-4);">Топ уроков</h3>
+                    <div id="top-lessons"></div>
+                </div>
+            </div>
+
+            <!-- Панель безопасности -->
+            <div class="panel" id="panel-security">
+                <div class="admin-header"><h1>🔒 Безопасность</h1></div>
+                <div class="admin-table-card">
+                    <div class="admin-table-header"><h3>Логи безопасности</h3></div>
+                    <table class="admin-table">
+                        <thead><tr><th>Событие</th><th>Уровень</th><th>IP</th><th>Время</th></tr></thead>
+                        <tbody id="security-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        if (!App.isLoggedIn()) { window.location.href = 'login.html'; return; }
+        const user = App.getUser();
+        if (user && !['admin','superadmin'].includes(user.role)) { App.toast('Доступ запрещён','error'); window.location.href = 'dashboard.html'; return; }
+
+        // Переключение панелей
+        document.querySelectorAll('.admin-sidebar-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelector('.admin-sidebar-item.active')?.classList.remove('active');
+                item.classList.add('active');
+                document.querySelector('.panel.active')?.classList.remove('active');
+                document.getElementById(`panel-${item.dataset.panel}`)?.classList.add('active');
+            });
+        });
+
+        // Загрузка обзора
+        try {
+            const d = await API.get('/admin/dashboard');
+            document.getElementById('s-users').textContent = d.stats.totalUsers || 0;
+            document.getElementById('s-lessons').textContent = d.stats.totalLessons || 0;
+            document.getElementById('s-published').textContent = d.stats.publishedLessons || 0;
+            document.getElementById('s-sessions').textContent = d.stats.activeSessions || 0;
+
+            document.getElementById('activity-list').innerHTML = (d.recentActivity||[]).slice(0,10).map(a => `
+                <div class="activity-item">
+                    <div class="activity-dot" style="background:var(--primary-400);"></div>
+                    <div><div class="activity-text">${App.escapeHtml(a.action)}</div><div class="activity-time">${App.escapeHtml(new Date(a.created_at).toLocaleString('ru'))}</div></div>
+                </div>
+            `).join('') || '<p style="color:var(--text-tertiary);padding:var(--space-4);">Нет активности</p>';
+        } catch(e) { console.error(e); }
+
+        // Загрузка пользователей
+        async function loadUsers(search='') {
+            try {
+                const d = await API.get(`/admin/users?search=${encodeURIComponent(search)}&limit=50`);
+                document.getElementById('users-tbody').innerHTML = (d.users||[]).map(u => `
+                    <tr>
+                        <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-sm">${App.escapeHtml((u.username||'U')[0].toUpperCase())}</div>${App.escapeHtml(u.username)}</div></td>
+                        <td>${App.escapeHtml(u.email)}</td>
+                        <td><span class="badge badge-${u.role==='admin'?'danger':u.role==='teacher'?'warning':'primary'}">${App.escapeHtml(u.role)}</span></td>
+                        <td><span class="badge badge-${u.is_active?'success':'danger'}">${u.is_active?'Активен':'Заблокирован'}</span></td>
+                        <td>${App.escapeHtml(new Date(u.created_at).toLocaleDateString('ru'))}</td>
+                        <td>
+                            <select class="input" style="font-size:11px;padding:4px 8px;width:auto;" onchange="updateRole('${App.escapeHtml(u.id)}',this.value)">
+                                <option ${u.role==='student'?'selected':''} value="student">Студент</option>
+                                <option ${u.role==='teacher'?'selected':''} value="teacher">Преподаватель</option>
+                                <option ${u.role==='admin'?'selected':''} value="admin">Администратор</option>
+                                <option ${u.role==='superadmin'?'selected':''} value="superadmin">Суперадмин</option>
+                            </select>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch {}
+        }
+        loadUsers();
+
+        let searchTimer;
+        document.getElementById('user-search')?.addEventListener('input',(e)=>{
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(()=>loadUsers(e.target.value),400);
+        });
+
+        // Логи безопасности
+        try {
+            const s = await API.get('/admin/security-logs');
+            document.getElementById('security-tbody').innerHTML = (s.logs||[]).slice(0,20).map(l => `
+                <tr><td>${App.escapeHtml(l.event_type)}</td><td><span class="badge badge-${l.severity==='warning'?'warning':l.severity==='error'?'danger':'primary'}">${App.escapeHtml(l.severity)}</span></td><td>${App.escapeHtml(l.ip_address||'-')}</td><td>${App.escapeHtml(new Date(l.created_at).toLocaleString('ru'))}</td></tr>
+            `).join('');
+        } catch {}
+
+        // Аналитика
+        try {
+            const a = await API.get('/admin/analytics');
+            document.getElementById('top-lessons').innerHTML = (a.topLessons||[]).map((l,i) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:var(--space-3);${i<(a.topLessons||[]).length-1?'border-bottom:1px solid var(--border-light);':''}">
+                    <div><span style="color:var(--text-tertiary);margin-right:8px;">#${i+1}</span><span style="font-weight:var(--fw-medium);color:var(--text-primary);">${App.escapeHtml(l.title)}</span><span style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-left:8px;">by ${App.escapeHtml(l.author)}</span></div>
+                    <div style="font-size:var(--fs-xs);color:var(--text-tertiary);">👁 ${l.views_count} · ❤️ ${l.likes_count}</div>
+                </div>
+            `).join('') || '<p style="color:var(--text-tertiary)">Нет данных</p>';
+        } catch {}
+    });
+
+    async function updateRole(userId, role) {
+        try { await API.put(`/admin/users/${userId}`, { role }); App.toast('Роль обновлена','success'); }
+        catch(e) { App.toast(e.message,'error'); }
+    }
+    </script>
+</body>
+</html>
+
+

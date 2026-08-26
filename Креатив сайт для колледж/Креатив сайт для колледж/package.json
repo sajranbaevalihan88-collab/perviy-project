@@ -1,0 +1,47 @@
+{
+  "name": "creativeedu-platform",
+  "version": "1.0.0",
+  "description": "Образовательная платформа для IT и бизнес колледжа",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "node --watch server/app.js",
+    "kill-port": "powershell -Command \"Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue | Where-Object { $_.OwningProcess -ne 0 } | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }\"",
+    "db:init": "node database/init.js",
+    "db:seed": "node database/seed.js"
+  },
+  "keywords": [
+    "education",
+    "platform",
+    "edtech",
+    "college"
+  ],
+  "author": "Сайранбаев Алихан",
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.4",
+    "cookie": "^1.1.1",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.2",
+    "express-rate-limit": "^7.4.0",
+    "express-validator": "^7.2.0",
+    "helmet": "^7.1.0",
+    "hpp": "^0.2.3",
+    "jsonwebtoken": "^9.0.3",
+    "mammoth": "^1.12.0",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "pg": "^8.21.0",
+    "sanitize-html": "^2.13.0",
+    "sharp": "^0.33.5",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^6.0.1",
+    "uuid": "^10.0.0",
+    "ws": "^8.18.0"
+  },
+  "type": "commonjs"
+}
