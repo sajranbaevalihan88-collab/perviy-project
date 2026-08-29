@@ -1,83 +1,61 @@
 /**
- * CreativeEdu — обёртка над базой данных SQLite
+ * CreativeEdu — обёртка над базой данных PostgreSQL
  */
-const sqlite3 = require('sqlite3').verbose();
-const { open } = require('sqlite');
-const path = require('path');
-const config = require('./env');
+const { Pool } = require('pg');
 
-let dbPromise = null;
+let pool = null;
 
-async function getDb() {
-  if (!dbPromise) {
-    dbPromise = open({
-      filename: path.join(__dirname, '../../database/creativeedu.sqlite'),
-      driver: sqlite3.Database
+function getPool() {
+  if (!pool) {
+    pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false }
     });
   }
-  return dbPromise;
+  return pool;
 }
 
 /**
- * Выполнить запрос с параметрами.
- * Для SQLite заменяем PostgreSQL-синтаксис $1, $2 на ?, ?.
+ * Выполнить запрос с параметрами ($1, $2, ... — нативный синтаксис PostgreSQL).
  */
 async function query(text, params = []) {
-  const db = await getDb();
-
-  // Заменяем плейсхолдеры $1, $2 на ?
-  let sqliteText = text.replace(/\$\d+/g, '?');
-  // Заменяем NOW() на CURRENT_TIMESTAMP
-  sqliteText = sqliteText.replace(/\bNOW\(\)/g, "CURRENT_TIMESTAMP");
-  // ILIKE превращаем в LIKE (в SQLite LIKE нечувствителен к регистру по умолчанию)
-  sqliteText = sqliteText.replace(/\bILIKE\b/gi, 'LIKE');
-
-  const isSelect = sqliteText.trim().toUpperCase().startsWith('SELECT') || sqliteText.trim().toUpperCase().startsWith('PRAGMA');
-  const isInsertWithReturning = sqliteText.trim().toUpperCase().startsWith('INSERT') && sqliteText.toUpperCase().includes('RETURNING');
-
+  const db = getPool();
   try {
-    if (isSelect || isInsertWithReturning) {
-      // Для SELECT и INSERT ... RETURNING возвращаем строки
-      const rows = await db.all(sqliteText, params);
-      return { rows, rowCount: rows.length };
-    } else {
-      // Для остальных запросов возвращаем количество изменённых строк
-      const result = await db.run(sqliteText, params);
-      return { rows: [], rowCount: result.changes, lastID: result.lastID };
-    }
+    const result = await db.query(text, params);
+    return { rows: result.rows, rowCount: result.rowCount };
   } catch (err) {
     console.error('[БД] Ошибка запроса:', err.message);
-    console.error('[БД] Запрос:', sqliteText.substring(0, 200));
+    console.error('[БД] Запрос:', text.substring(0, 200));
     throw err;
   }
 }
 
 /**
- * Получить клиент для транзакций.
- * SQLite обрабатывает запросы последовательно, поэтому имитируем интерфейс пула.
+ * Получить клиент для транзакций (реальный клиент пула pg).
  */
 async function getClient() {
-  const db = await getDb();
-  return {
-    query: async (text, params) => query(text, params),
-    release: () => {} // пустая операция для совместимости
-  };
+  const db = getPool();
+  const client = await db.connect();
+  const originalRelease = client.release.bind(client);
+  client.release = () => originalRelease();
+  return client;
 }
 
 /**
  * Выполнить код внутри транзакции
  */
 async function transaction(callback) {
-  const db = await getDb();
+  const client = await getClient();
   try {
-    await db.run('BEGIN TRANSACTION');
-    const client = await getClient();
+    await client.query('BEGIN');
     const result = await callback(client);
-    await db.run('COMMIT');
+    await client.query('COMMIT');
     return result;
   } catch (err) {
-    await db.run('ROLLBACK');
+    await client.query('ROLLBACK');
     throw err;
+  } finally {
+    client.release();
   }
 }
 
@@ -86,8 +64,8 @@ async function transaction(callback) {
  */
 async function testConnection() {
   try {
-    await query("SELECT 1 AS current_time");
-    console.log(`[БД] SQLite успешно подключена`);
+    await query('SELECT 1 AS current_time');
+    console.log('[БД] PostgreSQL успешно подключена');
     return true;
   } catch (err) {
     console.error('[БД] Ошибка подключения:', err.message);
@@ -99,17 +77,16 @@ async function testConnection() {
  * Корректное закрытие соединения
  */
 async function close() {
-  if (dbPromise) {
-    console.log('[БД] Закрываю соединение SQLite...');
-    const db = await dbPromise;
-    await db.close();
-    console.log('[БД] Соединение SQLite закрыто');
-    dbPromise = null;
+  if (pool) {
+    console.log('[БД] Закрываю соединение PostgreSQL...');
+    await pool.end();
+    console.log('[БД] Соединение PostgreSQL закрыто');
+    pool = null;
   }
 }
 
 module.exports = {
-  getDb,
+  getDb: getPool,
   query,
   getClient,
   transaction,
