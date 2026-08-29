@@ -11,7 +11,7 @@ const db = require('../config/database');
 async function cleanupSessions() {
   try {
     const result = await db.query(
-      `DELETE FROM sessions WHERE is_revoked = 1 OR expires_at < datetime('now', '-1 day')`
+      `DELETE FROM sessions WHERE is_revoked = TRUE OR expires_at < NOW() - INTERVAL '1 day'`
     );
     console.log(`[ОЧИСТКА] Удалено просроченных сессий: ${result.rowCount || 0}`);
     return result.rowCount || 0;
@@ -25,7 +25,7 @@ async function cleanupSessions() {
 async function cleanupActivityLogs() {
   try {
     const result = await db.query(
-      `DELETE FROM activity_logs WHERE created_at < datetime('now', '-90 days')`
+      `DELETE FROM activity_logs WHERE created_at < NOW() - INTERVAL '90 days'`
     );
     console.log(`[ОЧИСТКА] Удалено старых логов активности: ${result.rowCount || 0}`);
     return result.rowCount || 0;
@@ -39,7 +39,7 @@ async function cleanupActivityLogs() {
 async function cleanupSecurityLogs() {
   try {
     const result = await db.query(
-      `DELETE FROM security_logs WHERE created_at < datetime('now', '-180 days')`
+      `DELETE FROM security_logs WHERE created_at < NOW() - INTERVAL '180 days'`
     );
     console.log(`[ОЧИСТКА] Удалено старых логов безопасности: ${result.rowCount || 0}`);
     return result.rowCount || 0;
