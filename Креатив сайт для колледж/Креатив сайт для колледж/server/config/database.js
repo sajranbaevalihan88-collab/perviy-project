@@ -1,7 +1,7 @@
 /**
  * CreativeEdu — обёртка над базой данных PostgreSQL
  */
-const { Pool } = require('pg');
+const { Pool } = require('pg'); 
 
 let pool = null;
 
