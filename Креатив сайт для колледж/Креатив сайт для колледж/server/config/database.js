@@ -1,7 +1,7 @@
 /**
  * CreativeEdu — обёртка над базой данных PostgreSQL
  */
-const { Pool } = require('pg'); 
+const { Pool } = require('pg');
 
 let pool = null;
 
@@ -16,16 +16,71 @@ function getPool() {
 }
 
 /**
+ * Часть кода была изначально написана под SQLite и использует функцию
+ * datetime('now' [, модификатор]). Транслируем такие вызовы в
+ * эквивалентный синтаксис PostgreSQL, не трогая остальной SQL.
+ *
+ *   datetime('now')                 -> NOW()
+ *   datetime('now', '+7 days')      -> (NOW() + INTERVAL '7 days')
+ *   datetime('now', '-30 days')     -> (NOW() - INTERVAL '30 days')
+ *   datetime('now', $5)             -> (NOW() + ($5)::interval)  — параметр
+ *                                       должен быть строкой вида '7 days'
+ *                                       или '-7 days'
+ */
+function translateSqliteDatetime(text) {
+  let translated = text.replace(/datetime\(\s*'now'\s*\)/gi, 'NOW()');
+
+  // datetime('now', '+N unit') / datetime('now', '-N unit')
+  translated = translated.replace(
+    /datetime\(\s*'now'\s*,\s*'([+-]?\d+)\s+(\w+)'\s*\)/gi,
+    (_, amount, unit) => {
+      const sign = amount.trim().startsWith('-') ? '-' : '+';
+      const num = amount.replace(/^[+-]/, '');
+      return `(NOW() ${sign} INTERVAL '${num} ${unit}')`;
+    }
+  );
+
+  // datetime('now', $N) — модификатор приходит как параметр запроса
+  translated = translated.replace(
+    /datetime\(\s*'now'\s*,\s*(\$\d+)\s*\)/gi,
+    (_, placeholder) => `(NOW() + (${placeholder})::interval)`
+  );
+
+  return translated;
+}
+
+/**
+ * Код местами сравнивает булевы SQLite-колонки (хранившиеся как 0/1)
+ * напрямую с целыми числами, что PostgreSQL не допускает для BOOLEAN.
+ * Переводим такие сравнения в TRUE/FALSE.
+ */
+const BOOLEAN_COLUMNS = [
+  'is_revoked', 'is_active', 'is_verified', 'is_public', 'is_read',
+  'is_featured', 'is_edited', 'is_correct', 'is_published', 'is_system',
+  'completed',
+];
+
+function translateBooleanComparisons(text) {
+  let translated = text;
+  for (const col of BOOLEAN_COLUMNS) {
+    const re = new RegExp(`\\b${col}\\s*=\\s*(0|1)\\b`, 'gi');
+    translated = translated.replace(re, (_, val) => `${col} = ${val === '1' ? 'TRUE' : 'FALSE'}`);
+  }
+  return translated;
+}
+
+/**
  * Выполнить запрос с параметрами ($1, $2, ... — нативный синтаксис PostgreSQL).
  */
 async function query(text, params = []) {
   const db = getPool();
+  const pgText = translateBooleanComparisons(translateSqliteDatetime(text));
   try {
-    const result = await db.query(text, params);
+    const result = await db.query(pgText, params);
     return { rows: result.rows, rowCount: result.rowCount };
   } catch (err) {
     console.error('[БД] Ошибка запроса:', err.message);
-    console.error('[БД] Запрос:', text.substring(0, 200));
+    console.error('[БД] Запрос:', pgText.substring(0, 200));
     throw err;
   }
 }
